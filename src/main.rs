@@ -1,0 +1,295 @@
+// Release builds are a windowed app with no console behind them.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod feeds;
+mod history;
+mod ical;
+mod protocol;
+mod shape;
+mod store;
+mod widget;
+mod worker;
+
+use std::path::PathBuf;
+use std::time::{Duration, Instant};
+use std::sync::Arc;
+
+use tao::dpi::LogicalSize;
+use tao::event::{Event, WindowEvent};
+use tao::event_loop::{ControlFlow, EventLoopBuilder};
+use tao::window::{Window, WindowBuilder};
+use wry::http::Request;
+use wry::WebViewBuilder;
+
+use store::Store;
+use widget::{Layout, Placement};
+
+const SAVE_DELAY: Duration = Duration::from_millis(500);
+
+
+/// Messages the page sends through `window.ipc.postMessage`.
+#[derive(Debug)]
+enum WidgetEvent {
+    Drag,
+    Close,
+    Open,
+    Collapse,
+    Pin(bool),
+    Tint(u8),
+    OpenLink(String),
+}
+
+/// The only pages the widget will open. The page names a service; it never
+/// supplies a URL, so nothing in the page can make the widget open anything else.
+const AI_PAGES: [(&str, &str); 3] = [
+    ("claude", "https://claude.ai/recents"),
+    ("gemini", "https://gemini.google.com/app"),
+    ("chatgpt", "https://chatgpt.com/"),
+];
+
+impl WidgetEvent {
+    fn parse(message: &str) -> Option<Self> {
+        match message {
+            "drag" => Some(Self::Drag),
+            "close" => Some(Self::Close),
+            "open" => Some(Self::Open),
+            "collapse" => Some(Self::Collapse),
+            "pin:on" => Some(Self::Pin(true)),
+            "pin:off" => Some(Self::Pin(false)),
+            other if other.starts_with("tint:") => {
+                let value: u8 = other["tint:".len()..].parse().ok()?;
+                Some(Self::Tint(value.min(100)))
+            }
+            other if other.starts_with("open:") => {
+                let url = &other["open:".len()..];
+                history::ai_service(url).map(|_| Self::OpenLink(url.to_string()))
+            }
+            other => {
+                let service = other.strip_prefix("ai:")?;
+                AI_PAGES.iter().find(|(name, _)| *name == service).map(|(_, url)| Self::OpenLink(url.to_string()))
+            }
+        }
+    }
+}
+
+fn data_path() -> std::io::Result<PathBuf> {
+    if let Some(p) = std::env::var_os("GLASS_DATA") {
+        return Ok(PathBuf::from(p));
+    }
+    let exe = std::env::current_exe()?;
+    let dir = exe.parent().map(PathBuf::from).unwrap_or_default();
+    Ok(dir.join("dashboard.json"))
+}
+
+fn set_layer(window: &Window, on_top: bool) {
+    window.set_always_on_bottom(!on_top);
+    window.set_always_on_top(on_top);
+}
+
+/// Opens through the shell from this process, which owns the click, so Windows
+/// lets the browser come to the front. Handing the link to explorer.exe instead
+/// opened it in a background tab behind whatever window was already in front.
+#[cfg(windows)]
+fn open_in_browser(url: &str) {
+    use windows_sys::Win32::UI::Shell::ShellExecuteW;
+    use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+
+    let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
+    let (verb, target) = (wide("open"), wide(url));
+    // SAFETY: both strings are NUL-terminated and outlive the call.
+    let code = unsafe {
+        ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), target.as_ptr(), std::ptr::null(), std::ptr::null(), SW_SHOWNORMAL)
+    } as isize;
+    // ShellExecuteW reports failure as a value of 32 or less.
+    if code <= 32 {
+        eprintln!("could not open {url}: ShellExecute error {code}");
+    }
+}
+
+#[cfg(not(windows))]
+fn open_in_browser(url: &str) {
+    let opener = if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
+    if let Err(e) = std::process::Command::new(opener).arg(url).spawn() {
+        eprintln!("could not open {url}: {e}");
+    }
+}
+
+fn tell_page(webview: &wry::WebView, layout: &Layout) {
+    if let Err(e) = webview.evaluate_script(&layout.script()) {
+        eprintln!("could not update the page layout: {e}");
+    }
+}
+
+fn main() -> wry::Result<()> {
+    let data_file = data_path();
+    let placement_file = data_file
+        .as_ref()
+        .map(|p| Placement::path_for(p))
+        .unwrap_or_else(|_| PathBuf::from("widget.json"));
+    let mut placement = Placement::load(&placement_file);
+    let app = data_file.and_then(Store::open).map(|store| {
+        let store = Arc::new(store);
+        let background = protocol::Background {
+            feeds: feeds::start(Arc::clone(&store)),
+            recents: history::start(Arc::clone(&store)),
+        };
+        (store, background)
+    });
+
+    let event_loop = EventLoopBuilder::<WidgetEvent>::with_user_event().build();
+    let builder = WindowBuilder::new();
+    // tao's frameless "shadow" mode keeps an invisible resize border inside the
+    // window, which would push the sidebar off-centre within its pill shape.
+    #[cfg(windows)]
+    let builder = {
+        use tao::platform::windows::WindowBuilderExtWindows;
+        builder.with_undecorated_shadow(false)
+    };
+    let window = builder
+        .with_title("Glass")
+        .with_inner_size(LogicalSize::new(widget::RAIL_WIDTH, widget::HEIGHT))
+        .with_resizable(false)
+        .with_decorations(false)
+        .with_transparent(true)
+        .with_visible(false)
+        .build(&event_loop)
+        .expect("the OS refused to create a window");
+    shape::suppress_frame_painting(&window);
+
+    let start = placement
+        .position()
+        .filter(|&pos| widget::is_visible(&window, pos))
+        .or_else(|| widget::default_position(&window));
+    if let Some(pos) = start {
+        window.set_outer_position(pos);
+    }
+    set_layer(&window, placement.on_top);
+
+    let protocol = move |_id: wry::WebViewId, request: Request<Vec<u8>>| match &app {
+        Ok((store, background)) => protocol::handle(store, background, &request),
+        Err(e) => protocol::error_page(&e.to_string()),
+    };
+    let proxy = event_loop.create_proxy();
+    let ipc = move |request: Request<String>| match WidgetEvent::parse(request.body()) {
+        Some(event) => {
+            if proxy.send_event(event).is_err() {
+                eprintln!("widget is shutting down; ignored {:?}", request.body());
+            }
+        }
+        None => eprintln!("unknown widget message {:?}", request.body()),
+    };
+
+    let webview = WebViewBuilder::new()
+        .with_custom_protocol(String::from("app"), protocol)
+        .with_ipc_handler(ipc)
+        .with_initialization_script(format!(
+            "window.__glass = {{ onTop: {}, tint: {} }};",
+            placement.on_top, placement.tint
+        ))
+        .with_transparent(true)
+        .with_background_color((0, 0, 0, 0))
+        .with_url("app://localhost/")
+        .build(&window)?;
+    window.set_visible(true);
+    // Shape only once visible: showing the window makes tao re-apply styles.
+    let mut layout = Layout::default();
+    shape::apply(&window, &layout, None);
+
+    // Moves and slider drags fire many events; save once they settle.
+    let mut save_at: Option<Instant> = None;
+    // Set when the widget lands on a monitor with different display scaling;
+    // the shape is recut once Windows has applied the new size.
+    let mut reshape = false;
+    let settle = || Some(Instant::now() + SAVE_DELAY);
+
+    event_loop.run(move |event, _, control_flow| {
+        let mut close = false;
+        match event {
+            Event::UserEvent(WidgetEvent::Drag) => {
+                if let Err(e) = window.drag_window() {
+                    eprintln!("could not start dragging: {e}");
+                }
+            }
+            Event::UserEvent(WidgetEvent::Pin(on_top)) => {
+                placement.on_top = on_top;
+                shape::without_shape(&window, &layout, || set_layer(&window, on_top));
+                placement.save(&placement_file);
+            }
+            Event::UserEvent(WidgetEvent::Close) => close = true,
+            Event::UserEvent(WidgetEvent::Open) => {
+                let to = layout.open(&window);
+                shape::apply(&window, &layout, to);
+                tell_page(&webview, &layout);
+            }
+            Event::UserEvent(WidgetEvent::Collapse) => {
+                let to = layout.close(&window);
+                shape::apply(&window, &layout, to);
+                tell_page(&webview, &layout);
+            }
+            // The page draws the tint itself; the shell only remembers it.
+            Event::UserEvent(WidgetEvent::Tint(tint)) => {
+                placement.tint = tint;
+                save_at = settle();
+            }
+            Event::UserEvent(WidgetEvent::OpenLink(url)) => open_in_browser(&url),
+            Event::WindowEvent { event: WindowEvent::Moved(pos), .. } => {
+                placement.remember(layout.rail_position(&window, pos));
+                save_at = settle();
+            }
+            Event::WindowEvent {
+                event: WindowEvent::ScaleFactorChanged { scale_factor, new_inner_size },
+                ..
+            } => {
+                *new_inner_size = shape::size_for(&layout, scale_factor);
+                reshape = true;
+            }
+            Event::WindowEvent { event: WindowEvent::Resized(_), .. } if reshape => {
+                reshape = false;
+                shape::apply(&window, &layout, None);
+            }
+            Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => close = true,
+            _ => {}
+        }
+        if close {
+            placement.save(&placement_file);
+            *control_flow = ControlFlow::Exit;
+            return;
+        }
+        *control_flow = match save_at {
+            Some(at) if Instant::now() >= at => {
+                placement.save(&placement_file);
+                save_at = None;
+                ControlFlow::Wait
+            }
+            Some(at) => ControlFlow::WaitUntil(at),
+            None => ControlFlow::Wait,
+        };
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::WidgetEvent;
+
+    #[test]
+    fn tint_is_parsed_and_capped() {
+        assert!(matches!(WidgetEvent::parse("tint:0"), Some(WidgetEvent::Tint(0))));
+        assert!(matches!(WidgetEvent::parse("tint:250"), Some(WidgetEvent::Tint(100))));
+        assert!(WidgetEvent::parse("tint:abc").is_none());
+        assert!(WidgetEvent::parse("tint:-1").is_none());
+    }
+
+    #[test]
+    fn only_known_ai_pages_open() {
+        let opens = |message: &str| match WidgetEvent::parse(message) {
+            Some(WidgetEvent::OpenLink(url)) => Some(url),
+            _ => None,
+        };
+        assert_eq!(opens("ai:claude").as_deref(), Some("https://claude.ai/recents"));
+        assert_eq!(opens("open:https://claude.ai/chat/abc").as_deref(), Some("https://claude.ai/chat/abc"));
+        assert!(opens("ai:https://example.com").is_none());
+        assert!(opens("ai:").is_none());
+        assert!(opens("open:https://example.com/").is_none());
+        assert!(opens("open:file:///C:/Windows/notepad.exe").is_none());
+    }
+}

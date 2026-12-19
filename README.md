@@ -1,0 +1,60 @@
+# Glass
+
+A floating desktop widget written in Rust, styled as clear glass with rounded edges. It has a focus
+timer, stats, a 7-day focus chart, tasks and notes. Everything you enter is saved to
+`dashboard.json`, so it is still there after you close and reopen the widget.
+
+## Run
+
+```powershell
+cargo run --release
+```
+
+- It starts as a slim glass sidebar. Click any section icon to open its panel,
+  and click the same icon again (or press Esc) to fold it back into the sidebar.
+- The panel opens toward the middle of the screen, so the sidebar can sit against
+  either screen edge.
+- Drag the widget by the logo at the top of the sidebar, or by the greeting.
+- The gear opens Settings: your name, and a Glass tint slider (0% is fully
+  transparent). Clicking your profile circle also opens it.
+- The pin button floats the widget above other windows. When it's off, the widget
+  sits on the desktop behind your other windows.
+- The widget remembers where you left it, whether it was pinned, and its glass
+  settings. These are saved in `widget.json`, next to the data file.
+- The AI section opens Claude, Gemini or ChatGPT's recent chats in your browser.
+  The widget never reads your chats; it only remembers when you last opened each.
+
+## Where data is saved
+
+By default the data goes in `dashboard.json`, next to the built `.exe`. You can change this with environment variables:
+
+| Variable           | Effect                                   |
+|--------------------|------------------------------------------|
+| `GLASS_DATA`       | Path of the data file                    |
+
+Each save writes to a temp file first and then renames it over the real one, so a crash
+in the middle of a save can't leave you with a half-written file.
+
+## Connected calendars
+
+Settings > Calendars connects up to 10 calendars by their iCal link; their
+events then show in the Calendar section. The widget only reads them.
+
+- **Google:** calendar.google.com > Settings > your calendar > "Secret address in iCal format".
+- **Apple iCloud:** share the calendar in Calendar, turn on Public Calendar, copy the link.
+  Anyone with that link can view the calendar.
+- **Outlook:** Settings > Calendar > Shared calendars > Publish a calendar > ICS link.
+
+Links are kept in `dashboard.json` and treated as secrets: errors never print
+them. Calendars download on a background thread at launch, every 15 minutes
+and when you press Refresh; events from 3 months back to 13 months ahead are
+shown, with repeating events expanded. Downloaded events are kept in memory only.
+
+`cargo test --release -- --ignored` also runs a test that downloads a public
+Google holiday calendar.
+
+## Build troubleshooting (Windows)
+
+If linking fails with `LNK1104: cannot open file 'msvcrt.lib'`, your newest Visual Studio
+is missing the C++ desktop libraries. You can either install the **Desktop development
+with C++** workload, or build from a "x64 Native Tools Command Prompt for VS 2022".

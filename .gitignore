@@ -1,0 +1,10 @@
+/target/
+
+# Personal data written next to the app: tasks, notes, profile picture,
+# connected calendar links (secret) and window placement.
+dashboard.json
+dashboard.json.tmp
+widget.json
+
+# Local design-tool cache with machine paths.
+.impeccable/

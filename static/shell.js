@@ -1,0 +1,141 @@
+"use strict";
+
+// Sidebar behaviour and the bridge to the native window. The shell injects
+// window.__glass and window.ipc; opened in a plain browser, both are missing
+// and the window controls simply do nothing.
+
+let currentView = null;
+
+
+function sendShell(msg) {
+  if (window.ipc) window.ipc.postMessage(msg);
+}
+
+// Clicking a closed section opens the panel; clicking the open section again,
+// or Esc, folds it back into the sidebar. The shell resizes
+// and reshapes the window, then calls window.glassLayout to confirm.
+function toggleView(name) {
+  if (currentView === name) {
+    collapse();
+    return;
+  }
+  const wasClosed = currentView === null;
+  currentView = name;
+  showView(name);
+  if (name === "search") $("search-input").focus();
+  if (!wasClosed) return;
+  if (window.ipc) sendShell("open");
+  else window.glassLayout(true, false);
+}
+
+function collapse() {
+  currentView = null;
+  window.glassLayout(false, document.body.classList.contains("rail-right"));
+  sendShell("collapse");
+}
+
+window.glassLayout = (open, railRight) => {
+  document.body.classList.toggle("open", open);
+  document.body.classList.toggle("rail-right", railRight);
+  if (!open) {
+    currentView = null;
+    showView(null);
+  }
+};
+
+function showView(name) {
+  document.querySelectorAll(".rail-btn[data-view]").forEach((btn) => {
+    const active = btn.dataset.view === name;
+    btn.classList.toggle("active", active);
+    if (active) btn.setAttribute("aria-current", "page");
+    else btn.removeAttribute("aria-current");
+  });
+  document.querySelectorAll(".view").forEach((view) => { view.hidden = view.id !== `view-${name}`; });
+}
+
+function renderRail() {
+  const open = state.tasks.filter((t) => !t.done).length;
+  $("task-dot").hidden = open === 0;
+  $("task-dot").parentElement.title = open ? `Tasks (${open} open)` : "Tasks";
+  $("focus-dot").hidden = !(state.focus[dayKey()] > 0);
+  $("brand").title = "Drag to move";
+}
+
+function ripple(e) {
+  const host = e.currentTarget;
+  const rect = host.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  const wave = document.createElement("span");
+  wave.className = "ripple";
+  wave.style.width = wave.style.height = `${size}px`;
+  wave.style.left = `${e.clientX - rect.left - size / 2}px`;
+  wave.style.top = `${e.clientY - rect.top - size / 2}px`;
+  host.append(wave);
+  wave.addEventListener("animationend", () => wave.remove());
+}
+
+function bindToggle(id, initial, labels, message) {
+  const btn = $(id);
+  let on = initial;
+  const show = () => {
+    btn.setAttribute("aria-pressed", String(on));
+    btn.title = on ? labels[1] : labels[0];
+    btn.setAttribute("aria-label", btn.title);
+  };
+  show();
+  btn.addEventListener("click", () => {
+    on = !on;
+    show();
+    sendShell(message(on));
+  });
+}
+
+// The page draws the tint; the shell only remembers it. Messages are sent at
+// most once per frame while the slider is dragged.
+function bindGlassSettings(shell) {
+  const slider = $("tint");
+  const show = (value) => {
+    document.documentElement.style.setProperty("--tint", String(value / 100));
+    $("tint-value").textContent = `${value}%`;
+  };
+  slider.value = String(shell.tint || 0);
+  show(Number(slider.value));
+
+  let pending = false;
+  slider.addEventListener("input", () => {
+    show(Number(slider.value));
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      sendShell(`tint:${slider.value}`);
+    });
+  });
+  slider.addEventListener("change", () => sendShell(`tint:${slider.value}`));
+}
+
+function bindShell() {
+  const shell = window.__glass || {};
+
+  document.querySelectorAll(".rail-btn[data-view]").forEach((btn) => {
+    btn.addEventListener("click", () => toggleView(btn.dataset.view));
+  });
+  document.querySelectorAll(".rail-btn, .primary, .ai-tile").forEach((el) => el.addEventListener("click", ripple));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && currentView) collapse();
+  });
+
+  bindToggle("pin", Boolean(shell.onTop), ["Float on top", "Stop floating on top"], (on) => (on ? "pin:on" : "pin:off"));
+  bindGlassSettings(shell);
+  $("close").addEventListener("click", () => sendShell("close"));
+
+  document.querySelectorAll("[data-drag]").forEach((region) => {
+    region.addEventListener("mousedown", (e) => {
+      if (e.button !== 0 || e.target.closest("button")) return;
+      e.preventDefault();
+      sendShell("drag");
+    });
+  });
+  // Belt and braces for the overflow: clip rule: snap back any stray scroll.
+  window.addEventListener("scroll", () => window.scrollTo(0, 0));
+}

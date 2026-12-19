@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glass</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="widget">
+    <nav class="rail" aria-label="Sections">
+      <div class="brand-wrap">
+        <div class="brand" data-drag title="Drag to move" id="brand" role="img" aria-label="Drag to move"><svg viewBox="0 0 24 24" class="icon"><path d="M5 7h14M5 12h14M5 17h14"/></svg></div>
+      </div>
+      <button class="rail-btn" data-view="search" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" class="icon"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></button>
+      <hr class="divider">
+      <button class="rail-btn" data-view="home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" class="icon"><rect x="4" y="4" width="6" height="6" rx="3"/><rect x="14" y="4" width="6" height="6" rx="3"/><rect x="4" y="14" width="6" height="6" rx="3"/><rect x="14" y="14" width="6" height="6" rx="3"/></svg></button>
+      <button class="rail-btn" data-view="tasks" aria-label="Tasks" title="Tasks"><svg viewBox="0 0 24 24" class="icon"><path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg><span class="dot" id="task-dot" hidden></span></button>
+      <button class="rail-btn" data-view="notes" aria-label="Notes" title="Notes"><svg viewBox="0 0 24 24" class="icon"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 16h5"/></svg></button>
+      <button class="rail-btn" data-view="calendar" aria-label="Calendar" title="Calendar"><svg viewBox="0 0 24 24" class="icon"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="dot" id="focus-dot" hidden></span></button>
+      <hr class="divider">
+      <button class="rail-btn" data-view="ai" aria-label="AI assistants" title="AI assistants"><svg viewBox="0 0 24 24" class="icon"><path d="M5 18.5V6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H9z"/><path d="M9 9.5h6M9 12h3.5"/></svg></button>
+      <span class="spacer"></span>
+      <button class="rail-btn" id="pin" aria-pressed="false" aria-label="Float on top" title="Float on top"><svg viewBox="0 0 24 24" class="icon"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg></button>
+      <button class="rail-btn" data-view="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" class="icon"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button class="rail-btn" id="close" aria-label="Close widget" title="Close"><svg viewBox="0 0 24 24" class="icon"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="avatar" id="avatar" aria-label="Your profile" title="Your profile"><img class="avatar-img" id="avatar-img" alt="" hidden><span id="avatar-initial">T</span><i class="status" aria-hidden="true"></i></button>
+    </nav>
+
+    <div class="gap" aria-hidden="true"></div>
+    <div class="content">
+      <header class="head" data-drag title="Drag to move">
+        <p class="date" id="today"></p>
+        <h1>Good <span id="daypart">day</span>, <button class="name" id="name" title="Change your name">there</button></h1>
+      </header>
+
+      <section class="view" id="view-home" hidden>
+        <div class="stats">
+          <div class="stat"><strong id="stat-open">0</strong><p>Open</p></div>
+          <div class="stat"><strong id="stat-done">0</strong><p>Done</p></div>
+          <div class="stat"><strong id="stat-today">0<small>m</small></strong><p>Today</p></div>
+          <div class="stat"><strong id="stat-week">0<small>m</small></strong><p>Week</p></div>
+        </div>
+
+        <div class="panel focus">
+          <div class="dial">
+            <svg viewBox="0 0 120 120">
+              <circle class="track" cx="60" cy="60" r="52"/>
+              <circle class="progress" id="dial-progress" cx="60" cy="60" r="52"/>
+            </svg>
+            <span id="timer">25:00</span>
+          </div>
+          <div class="focus-controls">
+            <div class="presets" role="group" aria-label="Session length">
+              <button data-min="15">15</button>
+              <button data-min="25" class="selected">25</button>
+              <button data-min="50">50</button>
+            </div>
+            <div class="row">
+              <button class="primary" id="timer-toggle">Start</button>
+              <button id="timer-reset">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel week">
+          <p class="label">Focus, last 7 days</p>
+          <div id="week-chart" class="bars"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-tasks" hidden>
+        <p class="label">Tasks <span id="task-count"></span></p>
+        <form id="task-form" class="add add-row">
+          <input id="task-input" placeholder="Add a task" maxlength="200" autocomplete="off">
+          <button type="submit" class="primary">Add</button>
+        </form>
+        <ul id="task-list" class="list"></ul>
+      </section>
+
+      <section class="view" id="view-notes" hidden>
+        <p class="label">Notes</p>
+        <form id="note-form" class="add add-stack">
+          <textarea id="note-input" rows="3" placeholder="Write a note (Ctrl+Enter also saves)" maxlength="2000"></textarea>
+          <button type="submit" class="primary">Save note</button>
+        </form>
+        <ul id="note-list" class="list"></ul>
+      </section>
+
+      <section class="view" id="view-search" hidden>
+        <form class="add" id="search-form">
+          <input id="search-input" type="search" placeholder="Search tasks and notes" autocomplete="off">
+        </form>
+        <ul id="search-results" class="list"></ul>
+      </section>
+
+      <section class="view" id="view-calendar" hidden>
+        <div class="cal-head">
+          <button class="ghost" id="cal-prev" aria-label="Previous month"><svg viewBox="0 0 24 24" class="icon"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <p id="cal-title"></p>
+          <button class="ghost" id="cal-next" aria-label="Next month"><svg viewBox="0 0 24 24" class="icon"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="cal-grid cal-weekdays" id="cal-weekdays"></div>
+        <div class="cal-grid" id="cal-days"></div>
+        <div class="panel day-detail" id="day-detail"></div>
+      </section>
+
+      <section class="view" id="view-ai" hidden>
+        <div class="ai-open" role="group" aria-label="Open an assistant">
+          <button type="button" class="ai-tile" data-ai="claude"><span class="mono">Cl</span>Claude</button>
+          <button type="button" class="ai-tile" data-ai="gemini"><span class="mono">Ge</span>Gemini</button>
+          <button type="button" class="ai-tile" data-ai="chatgpt"><span class="mono">GP</span>ChatGPT</button>
+        </div>
+        <div class="ai-section">
+          <div class="setting-head">
+            <p class="label">Pinned</p>
+            <button type="button" class="ghost small" id="pin-toggle" aria-expanded="false" aria-controls="pin-form">Pin a link</button>
+          </div>
+          <form class="add add-stack" id="pin-form" hidden>
+            <input id="pin-title" maxlength="80" placeholder="Name, such as Glass widget" autocomplete="off">
+            <input id="pin-url" maxlength="2048" placeholder="Paste a Claude, Gemini or ChatGPT link" autocomplete="off" spellcheck="false">
+            <button type="submit" class="primary">Pin</button>
+          </form>
+          <p class="hint error-text" id="pin-error" hidden></p>
+          <ul class="ai-items" id="pin-list"></ul>
+        </div>
+        <div class="ai-section">
+          <div class="setting-head">
+            <p class="label">Recent chats</p>
+            <button type="button" class="ghost small" id="history-off" hidden>Turn off</button>
+          </div>
+          <ul class="ai-items" id="recent-list"></ul>
+        </div>
+      </section>
+
+      <section class="view" id="view-settings" hidden>
+        <p class="label">Settings</p>
+        <div class="panel setting">
+          <span class="setting-title">Profile picture</span>
+          <div class="avatar-edit">
+            <div class="avatar avatar-large" id="avatar-preview" aria-hidden="true"><img class="avatar-img" id="avatar-preview-img" alt="" hidden><span id="avatar-preview-initial">T</span></div>
+            <div class="avatar-actions">
+              <label class="file-btn primary">Upload picture<input type="file" id="avatar-file" accept="image/png, image/jpeg, image/webp, image/gif" hidden></label>
+              <button type="button" id="avatar-remove">Remove picture</button>
+            </div>
+          </div>
+          <p class="hint" id="avatar-error" hidden></p>
+          <span class="setting-title">Avatar colour</span>
+          <div class="swatches" role="group" aria-label="Avatar colour">
+            <button type="button" class="swatch" data-color="#8cc4ff" style="--swatch: #8cc4ff" aria-label="Sky" title="Sky"></button>
+            <button type="button" class="swatch" data-color="#7fd1ae" style="--swatch: #7fd1ae" aria-label="Mint" title="Mint"></button>
+            <button type="button" class="swatch" data-color="#f2b880" style="--swatch: #f2b880" aria-label="Amber" title="Amber"></button>
+            <button type="button" class="swatch" data-color="#f28b82" style="--swatch: #f28b82" aria-label="Coral" title="Coral"></button>
+            <button type="button" class="swatch" data-color="#c9b6f2" style="--swatch: #c9b6f2" aria-label="Lilac" title="Lilac"></button>
+            <button type="button" class="swatch" data-color="#e4e7eb" style="--swatch: #e4e7eb" aria-label="Silver" title="Silver"></button>
+          </div>
+        </div>
+        <div class="panel setting" id="calendar-settings">
+          <div class="setting-head">
+            <span class="setting-title">Calendars</span>
+            <button type="button" class="ghost small" id="cal-refresh" hidden>Refresh</button>
+          </div>
+          <ul class="cal-sources" id="cal-sources" hidden></ul>
+          <form class="add add-stack" id="cal-form">
+            <input id="cal-name" maxlength="60" placeholder="Name, such as Work" autocomplete="off">
+            <input id="cal-url" maxlength="2048" placeholder="Paste the calendar's iCal link" autocomplete="off" spellcheck="false">
+            <p class="hint error-text" id="cal-error" hidden></p>
+            <button type="submit" class="primary">Connect calendar</button>
+          </form>
+          <details class="how">
+            <summary>Where do I find the link?</summary>
+            <p><strong>Google:</strong> open calendar.google.com, then Settings, pick your calendar, and copy "Secret address in iCal format".</p>
+            <p><strong>Apple iCloud:</strong> in Calendar, share the calendar, turn on Public Calendar and copy the link. Anyone who has that link can view the calendar.</p>
+            <p><strong>Outlook:</strong> Settings, Calendar, Shared calendars, Publish a calendar, then copy the ICS link.</p>
+            <p>The widget only reads these calendars and keeps the links on this computer. Google can take a few hours to put new events into the link.</p>
+          </details>
+        </div>
+        <form class="panel setting" id="name-form">
+          <label for="name-input">Your name</label>
+          <div class="add-row add">
+            <input id="name-input" maxlength="40" autocomplete="off" placeholder="What should the widget call you?">
+            <button type="submit" class="primary">Save</button>
+          </div>
+        </form>
+        <div class="panel setting">
+          <div class="setting-head">
+            <label for="tint">Glass tint</label>
+            <output id="tint-value" for="tint">0%</output>
+          </div>
+          <input type="range" id="tint" min="0" max="100" step="1" value="0">
+          <p class="hint">0% is fully transparent. Raise it if text is hard to read over a busy wallpaper.</p>
+        </div>
+      </section>
+
+      <p class="save-state" id="save-state" hidden></p>
+    </div>
+  </div>
+
+  <template id="task-tpl">
+    <li class="task">
+      <label><input type="checkbox"><span class="title"></span></label>
+      <button class="ghost delete" aria-label="Delete task">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </li>
+  </template>
+  <template id="note-tpl">
+    <li class="note">
+      <p class="text"></p>
+      <div class="meta"><time></time>
+        <button class="ghost delete" aria-label="Delete note">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+    </li>
+  </template>
+
+  <script src="/sections.js"></script>
+  <script src="/events.js"></script>
+  <script src="/ai.js"></script>
+  <script src="/shell.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
