@@ -5,7 +5,7 @@
 use tao::dpi::PhysicalPosition;
 use tao::window::Window;
 
-use crate::widget::{Layout, HEIGHT, PANEL_GAP, PANEL_RADIUS, PANEL_WIDTH, RAIL_WIDTH};
+use crate::widget::{Layout, Rect, PANEL_RADIUS, RAIL_WIDTH};
 
 /// Also sizes the window exactly, and moves it when `to` is given. tao keeps a
 /// hidden caption on frameless windows; Windows enforces that caption's minimum
@@ -27,10 +27,15 @@ pub fn apply(window: &Window, layout: &Layout, to: Option<PhysicalPosition<i32>>
 
     let scale = window.scale_factor();
     let px = |v: f64| (v * scale).round() as i32;
-    let width = px(if layout.open { PANEL_WIDTH } else { RAIL_WIDTH });
-    let height = px(HEIGHT);
-    let rail = px(RAIL_WIDTH);
-    let rail_x = if layout.open && layout.rail_right { width - rail } else { 0 };
+    let (width, height) = layout.size();
+    let (width, height) = (px(width), px(height));
+    // Region right and bottom edges are exclusive, hence the +1s.
+    let round_rect = |r: Rect, radius: f64| {
+        let (x, y) = (px(r.x), px(r.y));
+        let d = px(radius * 2.0);
+        // SAFETY: plain GDI call; the caller owns the returned region.
+        unsafe { CreateRoundRectRgn(x, y, x + px(r.w) + 1, y + px(r.h) + 1, d, d) }
+    };
 
     let frame = (WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX) as isize;
     // SAFETY: reads and writes the style of a window this process owns.
@@ -45,20 +50,16 @@ pub fn apply(window: &Window, layout: &Layout, to: Option<PhysicalPosition<i32>>
             keep | SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOCOPYBITS | SWP_FRAMECHANGED);
     }
 
-    // Region right and bottom edges are exclusive, hence the +1s.
     // SAFETY: plain GDI calls on handles created here; ownership of `region`
     // passes to the system only when SetWindowRgn succeeds.
     unsafe {
-        let region = CreateRoundRectRgn(rail_x, 0, rail_x + rail + 1, height + 1, rail, rail);
+        let region = round_rect(layout.rail(), RAIL_WIDTH / 2.0);
         if region.is_null() {
             eprintln!("could not create the sidebar shape");
             return;
         }
-        if layout.open {
-            let gap = px(PANEL_GAP);
-            let (left, right) = if layout.rail_right { (0, width - rail - gap) } else { (rail + gap, width) };
-            let round = px(PANEL_RADIUS * 2.0);
-            let panel = CreateRoundRectRgn(left, 0, right + 1, height + 1, round, round);
+        if let Some(panel_rect) = layout.panel() {
+            let panel = round_rect(panel_rect, PANEL_RADIUS);
             if panel.is_null() || CombineRgn(region, region, panel, RGN_OR) == RGN_ERROR {
                 eprintln!("could not add the panel to the widget shape");
             }
@@ -79,8 +80,8 @@ pub fn apply(window: &Window, layout: &Layout, to: Option<PhysicalPosition<i32>>
 
 /// Physical window size for this layout at a given display scale.
 pub fn size_for(layout: &Layout, scale: f64) -> tao::dpi::PhysicalSize<u32> {
-    let width = if layout.open { PANEL_WIDTH } else { RAIL_WIDTH };
-    tao::dpi::LogicalSize::new(width, HEIGHT).to_physical(scale)
+    let (width, height) = layout.size();
+    tao::dpi::LogicalSize::new(width, height).to_physical(scale)
 }
 
 /// Stops Windows painting a classic title bar into the glass. A window with a
@@ -140,10 +141,9 @@ pub fn without_shape(window: &Window, layout: &Layout, f: impl FnOnce()) {
 
 #[cfg(not(windows))]
 pub fn apply(window: &Window, layout: &Layout, to: Option<PhysicalPosition<i32>>) {
-    use tao::dpi::LogicalSize;
-    let width = if layout.open { PANEL_WIDTH } else { RAIL_WIDTH };
+    let (width, height) = layout.size();
     if let Some(pos) = to {
         window.set_outer_position(pos);
     }
-    window.set_inner_size(LogicalSize::new(width, HEIGHT));
+    window.set_inner_size(tao::dpi::LogicalSize::new(width, height));
 }

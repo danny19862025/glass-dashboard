@@ -23,7 +23,7 @@ use wry::http::Request;
 use wry::WebViewBuilder;
 
 use store::Store;
-use widget::{Layout, Placement};
+use widget::{Layout, Orientation, Placement};
 
 const SAVE_DELAY: Duration = Duration::from_millis(500);
 
@@ -39,6 +39,7 @@ enum WidgetEvent {
     OpenLink(String),
     Startup(bool),
     NotificationSettings,
+    Orient(Orientation),
 }
 
 /// The only pages the widget will open. The page names a service; it never
@@ -61,6 +62,8 @@ impl WidgetEvent {
             "startup:on" => Some(Self::Startup(true)),
             "startup:off" => Some(Self::Startup(false)),
             "settings:notifications" => Some(Self::NotificationSettings),
+            "layout:vertical" => Some(Self::Orient(Orientation::Vertical)),
+            "layout:horizontal" => Some(Self::Orient(Orientation::Horizontal)),
             other if other.starts_with("tint:") => {
                 let value: u8 = other["tint:".len()..].parse().ok()?;
                 Some(Self::Tint(value.min(100)))
@@ -95,6 +98,24 @@ fn data_path() -> std::io::Result<PathBuf> {
     let exe = std::env::current_exe()?;
     let dir = exe.parent().map(PathBuf::from).unwrap_or_default();
     Ok(dir.join("dashboard.json"))
+}
+
+/// Turns the sidebar into a bar or back, keeping it where it was (moved just
+/// enough to stay on screen) and reopening the panel if it was open. Returns
+/// the sidebar's new position.
+fn reorient(window: &Window, webview: &wry::WebView, layout: &mut Layout, to: Orientation) -> Option<tao::dpi::PhysicalPosition<i32>> {
+    let was_open = layout.open;
+    let rail = window.outer_position().ok().map(|pos| layout.rail_position(window, pos));
+    layout.open = false;
+    layout.orientation = to;
+    let rail = rail.map(|pos| widget::fit_on_monitor(window, layout, pos));
+    shape::apply(window, layout, rail);
+    if was_open {
+        let moved = layout.open(window);
+        shape::apply(window, layout, moved);
+    }
+    tell_page(webview, layout);
+    rail
 }
 
 /// Turns opening at sign-in on or off, then tells the page what actually happened.
@@ -181,9 +202,11 @@ fn main() -> wry::Result<()> {
         use tao::platform::windows::WindowBuilderExtWindows;
         builder.with_undecorated_shadow(false)
     };
+    let mut layout = Layout { orientation: placement.orientation, ..Layout::default() };
+    let (width, height) = layout.size();
     let window = builder
         .with_title("Glass")
-        .with_inner_size(LogicalSize::new(widget::RAIL_WIDTH, widget::HEIGHT))
+        .with_inner_size(LogicalSize::new(width, height))
         .with_resizable(false)
         .with_decorations(false)
         .with_transparent(true)
@@ -195,9 +218,9 @@ fn main() -> wry::Result<()> {
     let start = placement
         .position()
         .filter(|&pos| widget::is_visible(&window, pos))
-        .or_else(|| widget::default_position(&window));
+        .or_else(|| widget::default_position(&window, &layout));
     if let Some(pos) = start {
-        window.set_outer_position(pos);
+        window.set_outer_position(widget::fit_on_monitor(&window, &layout, pos));
     }
     set_layer(&window, placement.on_top);
 
@@ -219,10 +242,11 @@ fn main() -> wry::Result<()> {
         .with_custom_protocol(String::from("app"), protocol)
         .with_ipc_handler(ipc)
         .with_initialization_script(format!(
-            "window.__glass = {{ onTop: {}, tint: {}, startup: {} }};",
+            "window.__glass = {{ onTop: {}, tint: {}, startup: {}, horizontal: {} }};",
             placement.on_top,
             placement.tint,
-            startup::is_on()
+            startup::is_on(),
+            layout.horizontal()
         ))
         .with_transparent(true)
         .with_background_color((0, 0, 0, 0))
@@ -230,7 +254,6 @@ fn main() -> wry::Result<()> {
         .build(&window)?;
     window.set_visible(true);
     // Shape only once visible: showing the window makes tao re-apply styles.
-    let mut layout = Layout::default();
     shape::apply(&window, &layout, None);
 
     // Moves and slider drags fire many events; save once they settle.
@@ -247,6 +270,13 @@ fn main() -> wry::Result<()> {
                 if let Err(e) = window.drag_window() {
                     eprintln!("could not start dragging: {e}");
                 }
+            }
+            Event::UserEvent(WidgetEvent::Orient(to)) if to != layout.orientation => {
+                if let Some(rail) = reorient(&window, &webview, &mut layout, to) {
+                    placement.remember(rail);
+                }
+                placement.orientation = to;
+                placement.save(&placement_file);
             }
             Event::UserEvent(WidgetEvent::Startup(on)) => apply_startup(&webview, on, startup_data.as_ref()),
             Event::UserEvent(WidgetEvent::Pin(on_top)) => {
@@ -310,7 +340,7 @@ fn main() -> wry::Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::WidgetEvent;
+    use super::{Orientation, WidgetEvent};
 
     #[test]
     fn tint_is_parsed_and_capped() {
@@ -325,6 +355,8 @@ mod tests {
         assert!(matches!(WidgetEvent::parse("settings:notifications"), Some(WidgetEvent::NotificationSettings)));
         assert!(matches!(WidgetEvent::parse("startup:on"), Some(WidgetEvent::Startup(true))));
         assert!(WidgetEvent::parse("settings:ms-settings:privacy").is_none());
+        assert!(matches!(WidgetEvent::parse("layout:horizontal"), Some(WidgetEvent::Orient(Orientation::Horizontal))));
+        assert!(WidgetEvent::parse("layout:diagonal").is_none());
     }
 
     #[test]

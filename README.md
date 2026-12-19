@@ -13,7 +13,11 @@ cargo run --release
 - It starts as a slim glass sidebar. Click any section icon to open its panel,
   and click the same icon again (or press Esc) to fold it back into the sidebar.
 - The panel opens toward the middle of the screen, so the sidebar can sit against
-  either screen edge.
+  either screen edge. Each section's blocks slide in one after another as it opens.
+- Settings > Layout switches between the vertical sidebar and a horizontal bar for
+  the top or bottom of the screen. The bar's panel opens below it, or above it when
+  the bar is in the lower half. Switching keeps the widget where it was, moved just
+  enough to stay clear of the screen edges and the taskbar, and is remembered.
 - Drag the widget by the three lines at the top of the sidebar, or by the greeting.
 - The gear opens Settings: profile picture, open at sign-in, calendars,
   your name, and a Glass tint slider (0% is fully transparent). Clicking your

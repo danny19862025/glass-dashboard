@@ -34,9 +34,12 @@ function collapse() {
   sendShell("collapse");
 }
 
-window.glassLayout = (open, railRight) => {
+// flipped: the panel sits left of a vertical sidebar, or above a horizontal bar.
+// horizontal is left out when only the panel opens or closes.
+window.glassLayout = (open, flipped, horizontal) => {
   document.body.classList.toggle("open", open);
-  document.body.classList.toggle("rail-right", railRight);
+  document.body.classList.toggle("rail-right", flipped);
+  if (horizontal !== undefined) setOrientation(horizontal);
   if (!open) {
     currentView = null;
     showView(null);
@@ -51,6 +54,9 @@ function showView(name) {
     else btn.removeAttribute("aria-current");
   });
   document.querySelectorAll(".view").forEach((view) => { view.hidden = view.id !== `view-${name}`; });
+  // Each block of the section slides in a beat after the one above it.
+  const shown = name && $(`view-${name}`);
+  if (shown) [...shown.children].forEach((el, i) => el.style.setProperty("--i", String(Math.min(i, 8))));
 }
 
 function renderRail() {
@@ -133,9 +139,25 @@ window.glassStartup = (on, error) => {
   $("startup-error").hidden = !error;
 };
 
+function setOrientation(horizontal) {
+  document.body.classList.toggle("horizontal", horizontal);
+  document.querySelectorAll("#layout-toggle button").forEach((b) => {
+    b.setAttribute("aria-pressed", String((b.dataset.layout === "horizontal") === horizontal));
+  });
+}
+
+function bindLayoutToggle(shell) {
+  setOrientation(Boolean(shell.horizontal));
+  document.querySelectorAll("#layout-toggle button").forEach((b) => {
+    b.disabled = !window.ipc;
+    b.addEventListener("click", () => sendShell(`layout:${b.dataset.layout}`));
+  });
+}
+
 function bindShell() {
   const shell = window.__glass || {};
   bindStartup(shell);
+  bindLayoutToggle(shell);
 
   document.querySelectorAll(".rail-btn[data-view]").forEach((btn) => {
     btn.addEventListener("click", () => toggleView(btn.dataset.view));

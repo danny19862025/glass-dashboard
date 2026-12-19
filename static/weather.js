@@ -169,7 +169,7 @@ function renderWeather() {
     ? `Showing weather for ${[state.weather.name, state.weather.region].filter(Boolean).join(", ")}.`
     : "Search for your city to show the weather.";
   $("weather-remove").hidden = !state.weather;
-  document.querySelectorAll(".unit-toggle button").forEach((b) => {
+  document.querySelectorAll("#weather-unit button").forEach((b) => {
     b.setAttribute("aria-pressed", String(b.dataset.unit === state.weather_unit));
   });
   if (weatherKey() !== weather.attemptedFor) loadWeather();
@@ -240,7 +240,7 @@ function bindWeather() {
     state.weather = null;
     commit();
   });
-  document.querySelectorAll(".unit-toggle button").forEach((b) => {
+  document.querySelectorAll("#weather-unit button").forEach((b) => {
     b.addEventListener("click", () => {
       state.weather_unit = b.dataset.unit;
       commit();

@@ -104,6 +104,20 @@ body.rail-right .content { animation-name: panel-in-right; }
 @keyframes panel-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
 @keyframes panel-in-right { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
 
+/* Horizontal bar: the sidebar runs along the screen edge and the panel, 400px
+   wide and centred on it, opens below (or, flipped, above). */
+body.horizontal .widget { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--rail) 12px minmax(0, 1fr); }
+body.horizontal:not(.open) .widget { grid-template-rows: var(--rail); }
+body.horizontal.open.rail-right .widget { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 12px var(--rail); }
+body.horizontal .rail { flex-direction: row; padding: 0 16px; }
+body.horizontal .brand-wrap { margin: 0 8px 0 0; }
+body.horizontal .divider { width: 1px; height: 32px; margin: 0 2px; }
+body.horizontal .avatar { margin: 0 0 0 4px; }
+body.horizontal .content { width: 400px; justify-self: center; animation-name: panel-in-down; }
+body.horizontal.rail-right .content { animation-name: panel-in-up; }
+@keyframes panel-in-down { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@keyframes panel-in-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
 .date { margin: 0; color: var(--muted); font-size: 12px; }
 h1 { margin: 0; font-size: 18px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .name { background: none; border: 0; padding: 0; cursor: pointer; color: var(--text);
@@ -115,6 +129,10 @@ h1 { margin: 0; font-size: 18px; font-weight: 500; white-space: nowrap; overflow
 .view { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; animation: view-in 220ms var(--ease); }
 .view[hidden] { display: none; }
 @keyframes view-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+/* Staggered entrance: showing a section restarts these. "backwards" only holds
+   the start frame during the delay, so hover transforms still work afterwards. */
+.view > * { animation: rise 340ms var(--spring) backwards; animation-delay: calc(var(--i, 0) * 45ms + 40ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
 
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .stat, .panel { background: var(--panel); border: 1px solid var(--edge); box-shadow: var(--shine); }

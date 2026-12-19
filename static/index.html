@@ -97,7 +97,7 @@
         <div class="panel setting" id="weather-settings">
           <div class="setting-head">
             <span class="setting-title">Weather</span>
-            <div class="unit-toggle" role="group" aria-label="Temperature unit">
+            <div class="unit-toggle" role="group" aria-label="Temperature unit" id="weather-unit">
               <button type="button" data-unit="c" aria-pressed="true">°C</button>
               <button type="button" data-unit="f" aria-pressed="false">°F</button>
             </div>
@@ -198,6 +198,16 @@
             <button type="button" class="swatch" data-color="#c9b6f2" style="--swatch: #c9b6f2" aria-label="Lilac" title="Lilac"></button>
             <button type="button" class="swatch" data-color="#e4e7eb" style="--swatch: #e4e7eb" aria-label="Silver" title="Silver"></button>
           </div>
+        </div>
+        <div class="panel setting">
+          <div class="setting-head">
+            <span class="setting-title">Layout</span>
+            <div class="unit-toggle" role="group" aria-label="Layout" id="layout-toggle">
+              <button type="button" data-layout="vertical" aria-pressed="true">Vertical</button>
+              <button type="button" data-layout="horizontal" aria-pressed="false">Horizontal</button>
+            </div>
+          </div>
+          <p class="hint">Horizontal turns the sidebar into a bar for the top or bottom of the screen. The panel opens toward the middle.</p>
         </div>
         <div class="panel setting">
           <label class="switch-row" for="startup">
