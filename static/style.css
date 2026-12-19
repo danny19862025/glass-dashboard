@@ -388,6 +388,20 @@ button:disabled { opacity: 0.5; cursor: default; }
 .music-btn .icon { width: 22px; height: 22px; }
 .music-btn:disabled { opacity: 0.4; }
 .icon.solid { fill: currentColor; stroke: none; }
+.music-time { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 14px;
+  font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.music-time input, .music-volume input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.music-time input:disabled { opacity: 0.5; }
+.music-volume { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 14px; padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.music-volume .icon { flex: none; color: var(--muted); }
+.music-volume output { width: 38px; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.lyrics-body { max-height: 260px; overflow-y: auto; padding-right: 4px; scroll-behavior: smooth; }
+.lyrics-body::-webkit-scrollbar { width: 6px; }
+.lyrics-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 3px; }
+.lyrics-plain { margin: 0; white-space: pre-wrap; line-height: 1.55; }
+.lyric-line { margin: 0; padding: 3px 0; line-height: 1.45; color: var(--muted); transition: color 200ms var(--ease); }
+.lyric-line.current { color: var(--text); font-weight: 500; }
 .city-icon { width: 30px; height: 30px; flex: none; display: grid; place-items: center; }
 .city-icon .icon { width: 24px; height: 24px; }
 .city-temp { font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; padding-right: 4px; }

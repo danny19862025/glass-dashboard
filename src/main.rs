@@ -60,9 +60,6 @@ impl WidgetEvent {
             "startup:off" => Some(Self::Startup(false)),
             "settings:notifications" => Some(Self::NotificationSettings),
             "settings:notification-access" => Some(Self::NotificationAccess),
-            "media:toggle" => Some(Self::Media(media::Command::Toggle)),
-            "media:next" => Some(Self::Media(media::Command::Next)),
-            "media:previous" => Some(Self::Media(media::Command::Previous)),
             "layout:vertical" => Some(Self::Orient(Orientation::Vertical)),
             "layout:horizontal" => Some(Self::Orient(Orientation::Horizontal)),
             other if other.starts_with("tint:") => {
@@ -73,6 +70,7 @@ impl WidgetEvent {
                 let url = &other["open:".len()..];
                 history::ai_service(url).map(|_| Self::OpenLink(url.to_string()))
             }
+            other if other.starts_with("media:") => media::Command::parse(&other["media:".len()..]).map(Self::Media),
             other if other.starts_with("page:") => links::page(&other["page:".len()..]).map(Self::OpenLink),
             other if other.starts_with("wa:") => links::whatsapp_message(&other["wa:".len()..]).map(Self::OpenLink),
             other if other.starts_with("tg:") => links::telegram_chat(&other["tg:".len()..]).map(Self::OpenLink),

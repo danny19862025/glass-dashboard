@@ -59,7 +59,12 @@ cargo run --release
   access turned off, the section links to the setting.
 - **Music** (the note button) shows what Windows' media controls are playing,
   such as Spotify, YouTube in a browser or Media Player, with previous,
-  play/pause and next. The button turns blue while something plays.
+  play/pause and next. The button turns blue while something plays. Below the
+  buttons, a time bar shows where the track is and lets you jump to any point
+  (when the player allows it), and a volume slider sets the Windows volume.
+  **Lyrics** come from [LRCLIB](https://lrclib.net/) when you open that panel;
+  only the song's title and artist are sent. Timed lyrics highlight the line
+  being sung.
 - **About Glass** (bottom of Settings) links to this repository and to
   Buy Me a Coffee. The Website button is greyed out until the site exists.
 

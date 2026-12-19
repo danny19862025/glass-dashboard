@@ -233,7 +233,25 @@
               <button type="button" class="music-btn primary" id="music-toggle" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" class="icon solid"><path d="M8 5v14l11-7z"/></svg></button>
               <button type="button" class="music-btn" id="music-next" aria-label="Next" title="Next"><svg viewBox="0 0 24 24" class="icon solid"><path d="M16 5h2v14h-2zM5 5l9.5 7L5 19z"/></svg></button>
             </div>
+            <div class="music-time" id="music-time" hidden>
+              <span id="music-elapsed">0:00</span>
+              <input type="range" id="music-seek" min="0" max="1" step="1000" value="0" aria-label="Position in the track">
+              <span id="music-length">0:00</span>
+            </div>
           </div>
+          <div class="music-volume" id="music-volume-row" hidden>
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+            <input type="range" id="music-volume" min="0" max="100" step="1" value="50" aria-label="Volume">
+            <output id="music-volume-value" for="music-volume">50%</output>
+          </div>
+        </div>
+        <div class="panel setting lyrics">
+          <div class="setting-head">
+            <span class="setting-title">Lyrics</span>
+            <button type="button" class="ghost small" id="lyrics-toggle" aria-expanded="false" aria-controls="lyrics-body">Show</button>
+          </div>
+          <div class="lyrics-body" id="lyrics-body" hidden></div>
+          <p class="hint" id="lyrics-note" hidden>Lyrics from LRCLIB. Only the song's title and artist are sent.</p>
         </div>
         <p class="hint">Controls the player Windows shows in its media controls: Spotify, YouTube in a browser, Media Player and others.</p>
       </section>
@@ -360,6 +378,7 @@
   <script src="/weather.js"></script>
   <script src="/focus.js"></script>
   <script src="/messages.js"></script>
+  <script src="/lyrics.js"></script>
   <script src="/music.js"></script>
   <script src="/shell.js"></script>
   <script src="/app.js"></script>

@@ -1,6 +1,7 @@
-//! Now playing and play/pause for whatever app holds Windows' media session:
-//! Spotify, a browser tab, Media Player. Everything runs on one background
-//! thread, because the WinRT calls block and must stay off the window's thread.
+//! Now playing, play/pause and seeking for whatever app holds Windows' media
+//! session (Spotify, a browser tab, Media Player), plus the system volume.
+//! Everything runs on one background thread, because these calls block and
+//! must stay off the window's thread.
 
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -10,11 +11,36 @@ use serde::Serialize;
 
 const POLL_EVERY: Duration = Duration::from_millis(1500);
 
+/// Longest position a seek may ask for: 24 hours, far past any song or video.
+const MAX_SEEK_MS: u64 = 24 * 60 * 60 * 1000;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Command {
     Toggle,
     Next,
     Previous,
+    /// Jump to this many milliseconds into the track.
+    Seek(u64),
+    /// Set the system volume, 0 to 100.
+    Volume(u8),
+}
+
+impl Command {
+    /// Parses what follows `media:` in a page message.
+    pub fn parse(message: &str) -> Option<Self> {
+        match message {
+            "toggle" => Some(Self::Toggle),
+            "next" => Some(Self::Next),
+            "previous" => Some(Self::Previous),
+            other => {
+                if let Some(ms) = other.strip_prefix("seek:") {
+                    return ms.parse().ok().filter(|ms| *ms <= MAX_SEEK_MS).map(Self::Seek);
+                }
+                let level: u8 = other.strip_prefix("volume:")?.parse().ok()?;
+                (level <= 100).then_some(Self::Volume(level))
+            }
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
@@ -26,12 +52,25 @@ pub struct NowPlaying {
     pub can_toggle: bool,
     pub can_next: bool,
     pub can_previous: bool,
+    pub can_seek: bool,
+    /// Where the track was at `updated_ms` (Unix ms); the page counts on from there while playing.
+    pub position_ms: i64,
+    pub duration_ms: i64,
+    pub updated_ms: i64,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
+pub struct Volume {
+    pub level: u8,
+    pub muted: bool,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
 struct View {
     #[serde(skip_serializing_if = "Option::is_none")]
     session: Option<NowPlaying>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    volume: Option<Volume>,
     #[serde(skip_serializing_if = "Option::is_none")]
     message: Option<String>,
 }
@@ -80,9 +119,10 @@ pub fn start() -> Arc<Media> {
                 Ok(None) | Err(RecvTimeoutError::Timeout) => {}
                 Err(RecvTimeoutError::Disconnected) => return,
             }
+            let volume = platform::volume().map_err(|e| eprintln!("could not read the volume: {e}")).ok();
             let view = match session.read() {
-                Ok(now) => View { session: now, message: None },
-                Err(e) => View { session: None, message: Some(format!("Could not read what is playing: {e}")) },
+                Ok(now) => View { session: now, volume, message: None },
+                Err(e) => View { session: None, volume, message: Some(format!("Could not read what is playing: {e}")) },
             };
             *worker.lock() = view;
         }
@@ -136,7 +176,15 @@ mod platform {
         GlobalSystemMediaTransportControlsSessionPlaybackStatus as Status,
     };
 
-    use super::{app_name, Command, NowPlaying};
+    use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
+    use windows::Win32::Media::Audio::{eMultimedia, eRender, IMMDeviceEnumerator, MMDeviceEnumerator};
+    use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_ALL};
+
+    use super::{app_name, Command, NowPlaying, Volume};
+
+    /// Windows counts time in 100 ns steps; DateTime counts them from 1601.
+    const TICKS_PER_MS: i64 = 10_000;
+    const EPOCH_GAP_MS: i64 = 11_644_473_600_000;
 
     /// Holds the session manager between polls; it is asked for again after a failure.
     #[derive(Default)]
@@ -167,11 +215,17 @@ mod platform {
         }
 
         pub fn control(&mut self, command: Command) -> windows::core::Result<()> {
+            // Volume belongs to the speakers, not the player, so it needs no session.
+            if let Command::Volume(level) = command {
+                return set_volume(level);
+            }
             let Some(session) = self.current()? else { return Ok(()) };
             let op = match command {
                 Command::Toggle => session.TryTogglePlayPauseAsync()?,
                 Command::Next => session.TrySkipNextAsync()?,
                 Command::Previous => session.TrySkipPreviousAsync()?,
+                Command::Seek(ms) => session.TryChangePlaybackPositionAsync(ms as i64 * TICKS_PER_MS)?,
+                Command::Volume(level) => return set_volume(level),
             };
             op.join()?;
             Ok(())
@@ -182,7 +236,13 @@ mod platform {
         let props = session.TryGetMediaPropertiesAsync()?.join()?;
         let info = session.GetPlaybackInfo()?;
         let controls = info.Controls()?;
+        let timeline = session.GetTimelineProperties()?;
+        let start = timeline.StartTime()?.Duration;
         Ok(NowPlaying {
+            can_seek: controls.IsPlaybackPositionEnabled()?,
+            position_ms: (timeline.Position()?.Duration - start) / TICKS_PER_MS,
+            duration_ms: (timeline.EndTime()?.Duration - start) / TICKS_PER_MS,
+            updated_ms: timeline.LastUpdatedTime()?.UniversalTime / TICKS_PER_MS - EPOCH_GAP_MS,
             app: app_name(&session.SourceAppUserModelId()?.to_string()),
             title: props.Title()?.to_string(),
             artist: props.Artist()?.to_string(),
@@ -192,11 +252,42 @@ mod platform {
             can_previous: controls.IsPreviousEnabled()?,
         })
     }
+
+    fn endpoint() -> windows::core::Result<IAudioEndpointVolume> {
+        // SAFETY: the media thread joined the COM apartment in enter_mta before any call here.
+        unsafe {
+            let devices: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
+            devices.GetDefaultAudioEndpoint(eRender, eMultimedia)?.Activate(CLSCTX_ALL, None)
+        }
+    }
+
+    pub fn volume() -> windows::core::Result<Volume> {
+        let endpoint = endpoint()?;
+        // SAFETY: plain getters on a live COM interface.
+        let (level, muted) = unsafe { (endpoint.GetMasterVolumeLevelScalar()?, endpoint.GetMute()?) };
+        Ok(Volume { level: (level * 100.0).round() as u8, muted: muted.as_bool() })
+    }
+
+    fn set_volume(level: u8) -> windows::core::Result<()> {
+        let endpoint = endpoint()?;
+        // SAFETY: a null event context is allowed; the level is within 0.0..=1.0.
+        unsafe {
+            endpoint.SetMasterVolumeLevelScalar(f32::from(level) / 100.0, std::ptr::null())?;
+            if level > 0 {
+                endpoint.SetMute(false, std::ptr::null())?;
+            }
+        }
+        Ok(())
+    }
 }
 
 #[cfg(not(windows))]
 mod platform {
-    use super::{Command, NowPlaying};
+    use super::{Command, NowPlaying, Volume};
+
+    pub fn volume() -> Result<Volume, String> {
+        Err(String::from("volume needs Windows"))
+    }
 
     #[derive(Default)]
     pub struct Session;
@@ -214,7 +305,32 @@ mod platform {
 
 #[cfg(test)]
 mod tests {
-    use super::app_name;
+    use super::{app_name, Command};
+
+    /// Sets the speakers to the level they already have, so nothing is heard.
+    #[cfg(windows)]
+    #[test]
+    #[ignore = "uses this computer's speakers"]
+    fn volume_round_trips() {
+        super::enter_mta();
+        let before = super::platform::volume().expect("read the volume");
+        let mut session = super::platform::Session::default();
+        session.control(Command::Volume(before.level)).expect("set the volume");
+        let after = super::platform::volume().expect("read the volume again");
+        assert_eq!(before.level, after.level);
+        println!("volume {}%, muted {}", after.level, after.muted);
+    }
+
+    #[test]
+    fn page_commands_are_parsed_and_bounded() {
+        assert_eq!(Command::parse("toggle"), Some(Command::Toggle));
+        assert_eq!(Command::parse("seek:93500"), Some(Command::Seek(93_500)));
+        assert_eq!(Command::parse("volume:40"), Some(Command::Volume(40)));
+        assert!(Command::parse("volume:101").is_none());
+        assert!(Command::parse("volume:-5").is_none());
+        assert!(Command::parse("seek:999999999999").is_none());
+        assert!(Command::parse("stop").is_none());
+    }
 
     #[test]
     fn player_ids_become_readable_names() {

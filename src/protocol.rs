@@ -21,6 +21,7 @@ const WEATHER_JS: &str = include_str!("../static/weather.js");
 const FOCUS_JS: &str = include_str!("../static/focus.js");
 const MESSAGES_JS: &str = include_str!("../static/messages.js");
 const MUSIC_JS: &str = include_str!("../static/music.js");
+const LYRICS_JS: &str = include_str!("../static/lyrics.js");
 
 /// The background workers the page reads from.
 pub struct Background {
@@ -76,6 +77,7 @@ pub fn handle(store: &Store, background: &Background, request: &Request<Vec<u8>>
         (&Method::GET, "/focus.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", FOCUS_JS.as_bytes()),
         (&Method::GET, "/weather.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", WEATHER_JS.as_bytes()),
         (&Method::GET, "/messages.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", MESSAGES_JS.as_bytes()),
+        (&Method::GET, "/lyrics.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", LYRICS_JS.as_bytes()),
         (&Method::GET, "/music.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", MUSIC_JS.as_bytes()),
         (&Method::GET, "/api/media") => json(media.snapshot_json(), "what is playing"),
         (&Method::GET, "/api/messages/recent") => json(inbox.snapshot_json(), "recent messages"),
@@ -218,7 +220,7 @@ mod tests {
         let page = handle(&store, &bg, &request(Method::GET, "/", b""));
         assert_eq!(page.status(), StatusCode::OK);
         assert!(std::str::from_utf8(page.body()).expect("utf8").contains("timer-toggle"));
-        for script in ["/app.js", "/shell.js", "/sections.js", "/events.js", "/ai.js", "/weather.js", "/focus.js", "/messages.js", "/music.js"] {
+        for script in ["/app.js", "/shell.js", "/sections.js", "/events.js", "/ai.js", "/weather.js", "/focus.js", "/messages.js", "/music.js", "/lyrics.js"] {
             assert_eq!(handle(&store, &bg, &request(Method::GET, script, b"")).status(), StatusCode::OK, "{script}");
         }
     }
