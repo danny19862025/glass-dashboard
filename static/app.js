@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const DIAL_LENGTH = 326.73;
 const SAVE_DELAY_MS = 400;
 
-let state = { name: "there", tasks: [], notes: [], focus: {}, ai_opened: {}, avatar_image: null, avatar_color: "#8cc4ff", calendars: [], ai_pins: [], read_history: false };
+let state = { name: "there", tasks: [], notes: [], focus: {}, ai_opened: {}, avatar_image: null, avatar_color: "#8cc4ff", calendars: [], ai_pins: [], read_history: false, weather: null, weather_unit: "c" };
 let saveTimer = null;
 let loaded = false;
 
@@ -190,6 +190,7 @@ function render() {
   renderAi();
   renderAvatar();
   renderCalendarSettings();
+  renderWeather();
 }
 
 const timer = { length: 25 * 60, left: 25 * 60, handle: null, unlogged: 0 };

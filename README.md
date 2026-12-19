@@ -14,23 +14,31 @@ cargo run --release
   and click the same icon again (or press Esc) to fold it back into the sidebar.
 - The panel opens toward the middle of the screen, so the sidebar can sit against
   either screen edge.
-- Drag the widget by the logo at the top of the sidebar, or by the greeting.
-- The gear opens Settings: your name, and a Glass tint slider (0% is fully
-  transparent). Clicking your profile circle also opens it.
+- Drag the widget by the three lines at the top of the sidebar, or by the greeting.
+- The gear opens Settings: profile picture, open at sign-in, weather, calendars,
+  your name, and a Glass tint slider (0% is fully transparent). Clicking your
+  profile circle also opens it.
 - The pin button floats the widget above other windows. When it's off, the widget
   sits on the desktop behind your other windows.
 - The widget remembers where you left it, whether it was pinned, and its glass
   settings. These are saved in `widget.json`, next to the data file.
-- The AI section opens Claude, Gemini or ChatGPT's recent chats in your browser.
-  The widget never reads your chats; it only remembers when you last opened each.
+- The AI section opens Claude, Gemini or ChatGPT, keeps pinned chats and
+  projects, and, if you turn it on, lists your recent chats from Chrome or Edge
+  history. History is read from a temporary copy on this computer, only for those
+  three sites, and nothing is sent anywhere.
+- **Open when I sign in** (Settings) adds the widget to Windows' start-up list
+  (`HKCU\...\CurrentVersion\Run`, value "Glass Dashboard"), passing the data file
+  in use with `--data` so it opens with the same tasks and settings. Keep the
+  `.exe` and data file somewhere permanent before turning it on.
+- **Weather** (Settings) uses [Open-Meteo](https://open-meteo.com/), which needs no
+  account or key. Search for your city; only that city's position is sent. The
+  header shows the current weather, and Home shows a 5-day forecast.
 
 ## Where data is saved
 
-By default the data goes in `dashboard.json`, next to the built `.exe`. You can change this with environment variables:
-
-| Variable           | Effect                                   |
-|--------------------|------------------------------------------|
-| `GLASS_DATA`       | Path of the data file                    |
+By default the data goes in `dashboard.json`, next to the built `.exe`. To use another file,
+start the app with `--data <path>`, or set the `GLASS_DATA` environment variable
+(`--data` wins if both are given).
 
 Each save writes to a temp file first and then renames it over the real one, so a crash
 in the middle of a save can't leave you with a half-written file.

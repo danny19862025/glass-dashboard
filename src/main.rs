@@ -6,6 +6,7 @@ mod history;
 mod ical;
 mod protocol;
 mod shape;
+mod startup;
 mod store;
 mod widget;
 mod worker;
@@ -26,7 +27,6 @@ use widget::{Layout, Placement};
 
 const SAVE_DELAY: Duration = Duration::from_millis(500);
 
-
 /// Messages the page sends through `window.ipc.postMessage`.
 #[derive(Debug)]
 enum WidgetEvent {
@@ -37,6 +37,7 @@ enum WidgetEvent {
     Pin(bool),
     Tint(u8),
     OpenLink(String),
+    Startup(bool),
 }
 
 /// The only pages the widget will open. The page names a service; it never
@@ -56,6 +57,8 @@ impl WidgetEvent {
             "collapse" => Some(Self::Collapse),
             "pin:on" => Some(Self::Pin(true)),
             "pin:off" => Some(Self::Pin(false)),
+            "startup:on" => Some(Self::Startup(true)),
+            "startup:off" => Some(Self::Startup(false)),
             other if other.starts_with("tint:") => {
                 let value: u8 = other["tint:".len()..].parse().ok()?;
                 Some(Self::Tint(value.min(100)))
@@ -72,13 +75,40 @@ impl WidgetEvent {
     }
 }
 
+/// The data file: `--data <path>` (what the sign-in entry passes), then the
+/// `GLASS_DATA` variable, then `dashboard.json` next to the app.
 fn data_path() -> std::io::Result<PathBuf> {
+    let mut args = std::env::args_os().skip(1);
+    while let Some(arg) = args.next() {
+        if arg == "--data" {
+            let path = args.next().ok_or_else(|| {
+                std::io::Error::new(std::io::ErrorKind::InvalidInput, "--data needs a file path after it")
+            })?;
+            return std::path::absolute(path);
+        }
+    }
     if let Some(p) = std::env::var_os("GLASS_DATA") {
-        return Ok(PathBuf::from(p));
+        return std::path::absolute(p);
     }
     let exe = std::env::current_exe()?;
     let dir = exe.parent().map(PathBuf::from).unwrap_or_default();
     Ok(dir.join("dashboard.json"))
+}
+
+/// Turns opening at sign-in on or off, then tells the page what actually happened.
+fn apply_startup(webview: &wry::WebView, on: bool, data: Option<&PathBuf>) {
+    let result = match data {
+        Some(path) => startup::set(on, path),
+        None => Err(std::io::Error::other("the data file could not be opened")),
+    };
+    let error = match result {
+        Ok(()) => serde_json::Value::Null,
+        Err(e) => serde_json::Value::String(format!("Could not change this setting: {e}")),
+    };
+    let script = format!("window.glassStartup({}, {error});", startup::is_on());
+    if let Err(e) = webview.evaluate_script(&script) {
+        eprintln!("could not update the page: {e}");
+    }
 }
 
 fn set_layer(window: &Window, on_top: bool) {
@@ -127,6 +157,10 @@ fn main() -> wry::Result<()> {
         .map(|p| Placement::path_for(p))
         .unwrap_or_else(|_| PathBuf::from("widget.json"));
     let mut placement = Placement::load(&placement_file);
+    let startup_data = data_file.as_ref().ok().cloned();
+    if let Some(path) = &startup_data {
+        startup::keep_current(path);
+    }
     let app = data_file.and_then(Store::open).map(|store| {
         let store = Arc::new(store);
         let background = protocol::Background {
@@ -183,8 +217,10 @@ fn main() -> wry::Result<()> {
         .with_custom_protocol(String::from("app"), protocol)
         .with_ipc_handler(ipc)
         .with_initialization_script(format!(
-            "window.__glass = {{ onTop: {}, tint: {} }};",
-            placement.on_top, placement.tint
+            "window.__glass = {{ onTop: {}, tint: {}, startup: {} }};",
+            placement.on_top,
+            placement.tint,
+            startup::is_on()
         ))
         .with_transparent(true)
         .with_background_color((0, 0, 0, 0))
@@ -210,6 +246,7 @@ fn main() -> wry::Result<()> {
                     eprintln!("could not start dragging: {e}");
                 }
             }
+            Event::UserEvent(WidgetEvent::Startup(on)) => apply_startup(&webview, on, startup_data.as_ref()),
             Event::UserEvent(WidgetEvent::Pin(on_top)) => {
                 placement.on_top = on_top;
                 shape::without_shape(&window, &layout, || set_layer(&window, on_top));

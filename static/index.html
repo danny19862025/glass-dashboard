@@ -30,11 +30,12 @@
     <div class="gap" aria-hidden="true"></div>
     <div class="content">
       <header class="head" data-drag title="Drag to move">
-        <p class="date" id="today"></p>
+        <p class="date"><span id="today"></span><span class="weather-chip" id="weather-chip" hidden></span></p>
         <h1>Good <span id="daypart">day</span>, <button class="name" id="name" title="Change your name">there</button></h1>
       </header>
 
       <section class="view" id="view-home" hidden>
+        <div class="panel weather-card" id="weather-card"></div>
         <div class="stats">
           <div class="stat"><strong id="stat-open">0</strong><p>Open</p></div>
           <div class="stat"><strong id="stat-done">0</strong><p>Done</p></div>
@@ -155,6 +156,33 @@
             <button type="button" class="swatch" data-color="#e4e7eb" style="--swatch: #e4e7eb" aria-label="Silver" title="Silver"></button>
           </div>
         </div>
+        <div class="panel setting">
+          <label class="switch-row" for="startup">
+            <span class="switch-text">
+              <span class="setting-title">Open when I sign in</span>
+              <span class="hint">Starts the widget each time you sign in to Windows.</span>
+            </span>
+            <input type="checkbox" id="startup" role="switch">
+          </label>
+          <p class="hint error-text" id="startup-error" hidden></p>
+        </div>
+        <div class="panel setting" id="weather-settings">
+          <div class="setting-head">
+            <span class="setting-title">Weather</span>
+            <div class="unit-toggle" role="group" aria-label="Temperature unit">
+              <button type="button" data-unit="c" aria-pressed="true">°C</button>
+              <button type="button" data-unit="f" aria-pressed="false">°F</button>
+            </div>
+          </div>
+          <p class="hint"><span id="weather-place"></span> <button type="button" class="link" id="weather-remove" hidden>Remove</button></p>
+          <form class="add add-row" id="weather-form">
+            <input id="weather-query" maxlength="80" placeholder="Search for your city" autocomplete="off">
+            <button type="submit" class="primary">Search</button>
+          </form>
+          <p class="hint error-text" id="weather-error" hidden></p>
+          <ul class="ai-items" id="weather-results" hidden></ul>
+          <p class="hint">Weather by Open-Meteo. Only the city you pick is sent to it.</p>
+        </div>
         <div class="panel setting" id="calendar-settings">
           <div class="setting-head">
             <span class="setting-title">Calendars</span>
@@ -218,6 +246,7 @@
   <script src="/sections.js"></script>
   <script src="/events.js"></script>
   <script src="/ai.js"></script>
+  <script src="/weather.js"></script>
   <script src="/shell.js"></script>
   <script src="/app.js"></script>
 </body>

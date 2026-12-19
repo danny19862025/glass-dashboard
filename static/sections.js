@@ -151,6 +151,7 @@ async function uploadPicture(e) {
 function bindSections() {
   bindCalendars();
   bindAi();
+  bindWeather();
   $("avatar-file").addEventListener("change", uploadPicture);
   $("avatar-remove").addEventListener("click", () => {
     state.avatar_image = null;

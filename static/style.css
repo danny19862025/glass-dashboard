@@ -238,10 +238,42 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .link:hover { background: none; color: var(--text); }
 
-#view-settings { overflow-y: auto; padding-right: 2px; }
-#view-settings::-webkit-scrollbar, .day-events::-webkit-scrollbar { width: 6px; }
-#view-settings::-webkit-scrollbar-thumb, .day-events::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 3px; }
-#view-settings > .panel { flex: none; }
+#view-home, #view-settings, #view-ai { overflow-y: auto; padding-right: 2px; }
+#view-home::-webkit-scrollbar, #view-settings::-webkit-scrollbar, #view-ai::-webkit-scrollbar, .day-events::-webkit-scrollbar { width: 6px; }
+#view-home::-webkit-scrollbar-thumb, #view-settings::-webkit-scrollbar-thumb, #view-ai::-webkit-scrollbar-thumb,
+.day-events::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 3px; }
+#view-home > *, #view-settings > .panel { flex: none; }
+
+.switch-row { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.switch-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.switch-row input { appearance: none; flex: none; width: 40px; height: 22px; margin: 0; border-radius: 11px; cursor: pointer;
+  position: relative; background: rgba(255, 255, 255, 0.2); border: 1px solid var(--edge); transition: background-color 160ms var(--ease); }
+.switch-row input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; transition: transform 220ms var(--spring); }
+.switch-row input:checked { background: var(--accent); }
+.switch-row input:checked::after { transform: translateX(18px); }
+.switch-row input:disabled { opacity: 0.5; cursor: progress; }
+
+.unit-toggle { display: flex; gap: 4px; }
+.unit-toggle button { padding: 2px 8px; font-size: 12px; }
+.unit-toggle button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; text-shadow: none; }
+.place { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 8px; text-align: left;
+  background: none; border-color: transparent; }
+.place strong { font-weight: 500; }
+.place span { color: var(--muted); font-size: 12px; }
+
+.weather-chip { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; }
+.weather-chip .chip-icon { width: 14px; height: 14px; }
+.weather-card { display: flex; flex-direction: column; gap: 10px; }
+.weather-now { display: flex; align-items: center; gap: 10px; }
+.weather-icon { width: 34px; height: 34px; stroke-width: 1.5; }
+.weather-now strong { font-size: 26px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.weather-text { min-width: 0; display: flex; flex-direction: column; font-size: 12px; color: var(--muted); }
+.weather-text span:first-child { color: var(--text); font-size: 13px; }
+.forecast { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; text-align: center; font-size: 11px; color: var(--muted); }
+.forecast-day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.forecast-day .icon { color: var(--text); }
+.forecast-range { color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .small { font-size: 12px; padding: 2px 8px; }
 .cal-sources { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .cal-sources[hidden] { display: none; }
@@ -264,9 +296,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .ai-tile:active { transform: scale(0.96); }
 .mono { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 12px;
   background: rgba(255, 255, 255, 0.18); font-weight: 600; font-size: 13px; }
-#view-ai { overflow-y: auto; padding-right: 2px; }
-#view-ai::-webkit-scrollbar { width: 6px; }
-#view-ai::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 3px; }
 .ai-section { display: flex; flex-direction: column; gap: 6px; flex: none; }
 .ai-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .ai-row { display: flex; align-items: center; gap: 2px; border-radius: 12px; transition: background-color 160ms var(--ease); }

@@ -114,8 +114,28 @@ function bindGlassSettings(shell) {
   slider.addEventListener("change", () => sendShell(`tint:${slider.value}`));
 }
 
+// The shell changes the Windows sign-in entry, then reports back through
+// window.glassStartup with what is actually set.
+function bindStartup(shell) {
+  const box = $("startup");
+  box.checked = Boolean(shell.startup);
+  box.disabled = !window.ipc;
+  box.addEventListener("change", () => {
+    box.disabled = true;
+    sendShell(box.checked ? "startup:on" : "startup:off");
+  });
+}
+
+window.glassStartup = (on, error) => {
+  $("startup").checked = on;
+  $("startup").disabled = false;
+  $("startup-error").textContent = error || "";
+  $("startup-error").hidden = !error;
+};
+
 function bindShell() {
   const shell = window.__glass || {};
+  bindStartup(shell);
 
   document.querySelectorAll(".rail-btn[data-view]").forEach((btn) => {
     btn.addEventListener("click", () => toggleView(btn.dataset.view));

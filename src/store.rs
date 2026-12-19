@@ -39,6 +39,15 @@ pub struct AiPin {
     pub created: i64,
 }
 
+/// The place the weather is shown for, picked from a city search.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct WeatherPlace {
+    pub name: String,
+    pub region: String,
+    pub latitude: f64,
+    pub longitude: f64,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Dashboard {
@@ -57,6 +66,9 @@ pub struct Dashboard {
     pub ai_pins: Vec<AiPin>,
     /// Whether the AI section may list recent chats from the browser history.
     pub read_history: bool,
+    pub weather: Option<WeatherPlace>,
+    /// `"c"` or `"f"`.
+    pub weather_unit: String,
 }
 
 pub const MAX_PINS: usize = 20;
@@ -89,7 +101,26 @@ impl Dashboard {
         if self.ai_pins.len() > MAX_PINS {
             return Err(format!("at most {MAX_PINS} links can be pinned"));
         }
-        self.ai_pins.iter().try_for_each(AiPin::validate)
+        self.ai_pins.iter().try_for_each(AiPin::validate)?;
+        if !matches!(self.weather_unit.as_str(), "c" | "f") {
+            return Err(String::from("weather unit must be c or f"));
+        }
+        self.weather.as_ref().map_or(Ok(()), WeatherPlace::validate)
+    }
+}
+
+impl WeatherPlace {
+    fn validate(&self) -> Result<(), String> {
+        let name_len = self.name.trim().chars().count();
+        if name_len == 0 || name_len > 100 || self.region.chars().count() > 120 {
+            return Err(String::from("weather place name is missing or too long"));
+        }
+        let lat_ok = self.latitude.is_finite() && (-90.0..=90.0).contains(&self.latitude);
+        let lon_ok = self.longitude.is_finite() && (-180.0..=180.0).contains(&self.longitude);
+        if !lat_ok || !lon_ok {
+            return Err(String::from("weather place has an impossible position"));
+        }
+        Ok(())
     }
 }
 
@@ -161,6 +192,8 @@ impl Default for Dashboard {
             calendars: Vec::new(),
             ai_pins: Vec::new(),
             read_history: false,
+            weather: None,
+            weather_unit: String::from("c"),
         }
     }
 }
