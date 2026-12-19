@@ -39,6 +39,15 @@ pub struct AiPin {
     pub created: i64,
 }
 
+/// Someone the Messages section can open a WhatsApp chat with.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Contact {
+    pub id: String,
+    pub name: String,
+    /// International number, digits only, such as `61400111222`.
+    pub phone: String,
+}
+
 /// The place the weather is shown for, picked from a city search.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct WeatherPlace {
@@ -69,9 +78,11 @@ pub struct Dashboard {
     pub weather: Option<WeatherPlace>,
     /// `"c"` or `"f"`.
     pub weather_unit: String,
+    pub contacts: Vec<Contact>,
 }
 
 pub const MAX_PINS: usize = 20;
+pub const MAX_CONTACTS: usize = 30;
 
 pub const MAX_CALENDARS: usize = 10;
 const MAX_URL_LEN: usize = 2048;
@@ -102,6 +113,10 @@ impl Dashboard {
             return Err(format!("at most {MAX_PINS} links can be pinned"));
         }
         self.ai_pins.iter().try_for_each(AiPin::validate)?;
+        if self.contacts.len() > MAX_CONTACTS {
+            return Err(format!("at most {MAX_CONTACTS} contacts can be saved"));
+        }
+        self.contacts.iter().try_for_each(Contact::validate)?;
         if !matches!(self.weather_unit.as_str(), "c" | "f") {
             return Err(String::from("weather unit must be c or f"));
         }
@@ -126,6 +141,19 @@ impl WeatherPlace {
 
 fn is_id(value: &str) -> bool {
     !value.is_empty() && value.len() <= 64 && value.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+}
+
+impl Contact {
+    fn validate(&self) -> Result<(), String> {
+        let name_len = self.name.trim().chars().count();
+        if !is_id(&self.id) || name_len == 0 || name_len > 60 {
+            return Err(String::from("contact needs a name of 1 to 60 characters"));
+        }
+        if !crate::links::is_phone(&self.phone) {
+            return Err(String::from("contact number must be international digits, such as 61400111222"));
+        }
+        Ok(())
+    }
 }
 
 impl AiPin {
@@ -194,6 +222,7 @@ impl Default for Dashboard {
             read_history: false,
             weather: None,
             weather_unit: String::from("c"),
+            contacts: Vec::new(),
         }
     }
 }

@@ -17,6 +17,7 @@ const EVENTS_JS: &str = include_str!("../static/events.js");
 const AI_JS: &str = include_str!("../static/ai.js");
 const WEATHER_JS: &str = include_str!("../static/weather.js");
 const FOCUS_JS: &str = include_str!("../static/focus.js");
+const MESSAGES_JS: &str = include_str!("../static/messages.js");
 
 /// The background workers the page reads from.
 pub struct Background {
@@ -62,6 +63,7 @@ pub fn handle(store: &Store, background: &Background, request: &Request<Vec<u8>>
         (&Method::GET, "/events.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", EVENTS_JS.as_bytes()),
         (&Method::GET, "/focus.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", FOCUS_JS.as_bytes()),
         (&Method::GET, "/weather.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", WEATHER_JS.as_bytes()),
+        (&Method::GET, "/messages.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", MESSAGES_JS.as_bytes()),
         (&Method::GET, "/ai.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", AI_JS.as_bytes()),
         (&Method::GET, "/api/ai/recent") => match recents.snapshot_json() {
             Ok(body) => reply(StatusCode::OK, "application/json", body),
@@ -192,7 +194,7 @@ mod tests {
         let page = handle(&store, &bg, &request(Method::GET, "/", b""));
         assert_eq!(page.status(), StatusCode::OK);
         assert!(std::str::from_utf8(page.body()).expect("utf8").contains("timer-toggle"));
-        for script in ["/app.js", "/shell.js", "/sections.js", "/events.js", "/ai.js", "/weather.js", "/focus.js"] {
+        for script in ["/app.js", "/shell.js", "/sections.js", "/events.js", "/ai.js", "/weather.js", "/focus.js", "/messages.js"] {
             assert_eq!(handle(&store, &bg, &request(Method::GET, script, b"")).status(), StatusCode::OK, "{script}");
         }
     }
@@ -244,6 +246,10 @@ mod tests {
         assert_eq!(put(r#"{"weather_unit":"kelvin"}"#), StatusCode::BAD_REQUEST);
         assert_eq!(put(&place(51.5)), StatusCode::NO_CONTENT);
         assert_eq!(store.snapshot().weather.map(|w| w.name).as_deref(), Some("London"));
+
+        let contact = |phone: &str| format!(r#"{{"contacts":[{{"id":"c1","name":"Sam","phone":"{phone}"}}]}}"#);
+        assert_eq!(put(&contact("0400 111 222")), StatusCode::BAD_REQUEST);
+        assert_eq!(put(&contact("61400111222")), StatusCode::NO_CONTENT);
         let recent = handle(&store, &bg, &request(Method::GET, "/api/ai/recent", b""));
         assert_eq!(recent.status(), StatusCode::OK);
         std::fs::remove_file(&path).expect("clean up test file");

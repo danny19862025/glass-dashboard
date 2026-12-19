@@ -4,6 +4,7 @@
 mod feeds;
 mod history;
 mod ical;
+mod links;
 mod protocol;
 mod shape;
 mod startup;
@@ -42,14 +43,6 @@ enum WidgetEvent {
     Orient(Orientation),
 }
 
-/// The only pages the widget will open. The page names a service; it never
-/// supplies a URL, so nothing in the page can make the widget open anything else.
-const AI_PAGES: [(&str, &str); 3] = [
-    ("claude", "https://claude.ai/recents"),
-    ("gemini", "https://gemini.google.com/app"),
-    ("chatgpt", "https://chatgpt.com/"),
-];
-
 impl WidgetEvent {
     fn parse(message: &str) -> Option<Self> {
         match message {
@@ -72,9 +65,11 @@ impl WidgetEvent {
                 let url = &other["open:".len()..];
                 history::ai_service(url).map(|_| Self::OpenLink(url.to_string()))
             }
+            other if other.starts_with("page:") => links::page(&other["page:".len()..]).map(Self::OpenLink),
+            other if other.starts_with("wa:") => links::whatsapp_message(&other["wa:".len()..]).map(Self::OpenLink),
             other => {
                 let service = other.strip_prefix("ai:")?;
-                AI_PAGES.iter().find(|(name, _)| *name == service).map(|(_, url)| Self::OpenLink(url.to_string()))
+                links::AI_PAGES.iter().find(|(name, _)| *name == service).map(|(_, url)| Self::OpenLink(url.to_string()))
             }
         }
     }
@@ -371,5 +366,9 @@ mod tests {
         assert!(opens("ai:").is_none());
         assert!(opens("open:https://example.com/").is_none());
         assert!(opens("open:file:///C:/Windows/notepad.exe").is_none());
+        assert_eq!(opens("page:github").as_deref(), Some("https://github.com/danny19862025/glass-dashboard"));
+        assert!(opens("page:file:///C:/Windows").is_none());
+        assert!(opens("wa:61400111222\nSee you at 6").is_some_and(|url| url.ends_with("See%20you%20at%206")));
+        assert!(opens("wa:0400111222").is_none());
     }
 }

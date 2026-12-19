@@ -43,6 +43,14 @@ cargo run --release
 - **Weather** (its own sidebar button) uses [Open-Meteo](https://open-meteo.com/), which needs no
   account or key. Search for your city; only that city's position is sent. The
   header shows the current weather, and Home shows a 5-day forecast.
+- **Messages** (the paper-plane button) opens WhatsApp (the desktop app if it's
+  installed, WhatsApp Web otherwise), Phone Link or Google Messages. Save
+  contacts with their country code, then type a quick message: it opens in
+  WhatsApp, ready for you to press send. WhatsApp and the others don't let other
+  apps read your chats, so the widget never shows or reads them. Contacts are
+  kept in the data file only.
+- **About Glass** (bottom of Settings) links to this repository and to
+  Buy Me a Coffee. The Website button is greyed out until the site exists.
 
 ## Where data is saved
 

@@ -202,7 +202,7 @@ function togglePinForm(open) {
 }
 
 function bindAi() {
-  document.querySelectorAll(".ai-tile").forEach((tile) => {
+  document.querySelectorAll(".ai-tile[data-ai]").forEach((tile) => {
     tile.addEventListener("click", () => {
       state.ai_opened = { ...(state.ai_opened || {}), [tile.dataset.ai]: Date.now() };
       sendShell(`ai:${tile.dataset.ai}`);

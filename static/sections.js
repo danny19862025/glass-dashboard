@@ -149,6 +149,7 @@ async function uploadPicture(e) {
 }
 
 function bindSections() {
+  bindMessages();
   bindCalendars();
   bindAi();
   bindWeather();
