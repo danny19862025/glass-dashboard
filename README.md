@@ -12,6 +12,7 @@ everything you enter is saved on your own computer.
 </p>
 
 **[Download Glass.exe](https://github.com/danny19862025/glass-dashboard/releases/latest)**
+&nbsp;·&nbsp; [Website](https://danny19862025.github.io/glass-dashboard/)
 &nbsp;·&nbsp; Windows 10 / 11, 64-bit &nbsp;·&nbsp; 8 MB, no installer
 
 ## Contents
@@ -206,7 +207,8 @@ The music button turns blue while something is playing.
 - **Your name**, used in the greeting.
 - **Glass tint:** 0% is fully clear. Raise it if text is hard to read over a busy
   wallpaper.
-- **About Glass:** links to this page and to
+- **About Glass:** links to this page, the
+  [Glass website](https://danny19862025.github.io/glass-dashboard/) and
   [Buy Me a Coffee](https://buymeacoffee.com/danny1986).
 
 <br clear="right">
@@ -263,7 +265,8 @@ history and notifications (they print counts only), and setting the volume to
 the level it already has.
 
 The app icon is drawn by `tools/make_icon.py` (plain Python, no libraries) and
-embedded by `build.rs`.
+embedded by `build.rs`. The website is the plain HTML in `docs/`, published by
+GitHub Pages.
 
 ## Troubleshooting
 

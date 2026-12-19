@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glass: a floating sidebar for your Windows desktop</title>
+  <meta name="description" content="Glass folds your tasks, focus timer, calendar, weather, AI chats, messages and music into a glass pill that floats over your Windows wallpaper. Free, 8 MB, no installer.">
+  <link rel="icon" href="icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500&display=swap">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="top">
+    <a class="mark" href="#top" aria-label="Glass, back to top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7.5h12M6 12h12M6 16.5h12"/></svg>
+      Glass
+    </a>
+    <nav aria-label="Page">
+      <a href="#inside">What's inside</a>
+      <a href="#install">Install</a>
+      <a href="#privacy">Privacy</a>
+      <a href="https://github.com/danny19862025/glass-dashboard">GitHub</a>
+    </nav>
+    <a class="pill pill-small" href="https://github.com/danny19862025/glass-dashboard/releases/latest/download/Glass.exe">Download</a>
+  </header>
+
+  <main id="top">
+    <section class="hero slab">
+      <div class="hero-copy">
+        <h1>Your desk, folded into a pane of glass.</h1>
+        <p class="lead">Glass is a sidebar that floats over your Windows wallpaper. Tasks, a focus timer, your calendar, weather, AI chats, messages and music sit one click away, then fold back into a slim pill.</p>
+        <div class="actions">
+          <a class="pill pill-accent" href="https://github.com/danny19862025/glass-dashboard/releases/latest/download/Glass.exe">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>
+            Download for Windows
+          </a>
+          <a class="pill" href="https://github.com/danny19862025/glass-dashboard">View the code</a>
+        </div>
+        <ul class="chips" aria-label="At a glance">
+          <li>8 MB, no installer</li>
+          <li>Windows 10 and 11</li>
+          <li>No account</li>
+        </ul>
+      </div>
+
+      <figure class="stage">
+        <div class="shot-frame">
+          <img id="shot" src="screenshots/home.jpg" width="436" height="800" alt="Glass open on Home: open and done tasks, focus minutes, a 25-minute timer and a 7-day chart">
+        </div>
+        <figcaption>
+          <span class="tabs-label" id="tabs-label">Click through the real app</span>
+          <div class="tabs" role="tablist" aria-labelledby="tabs-label">
+            <button role="tab" aria-selected="true" data-shot="home" data-alt="Glass open on Home: open and done tasks, focus minutes, a 25-minute timer and a 7-day chart">Home</button>
+            <button role="tab" aria-selected="false" data-shot="focus" data-alt="Focus mode: a countdown ring, the task being worked on, Pause and Stop">Focus</button>
+            <button role="tab" aria-selected="false" data-shot="tasks" data-alt="Tasks: three open and two ticked off">Tasks</button>
+            <button role="tab" aria-selected="false" data-shot="calendar" data-alt="Calendar: a month view with focus days marked">Calendar</button>
+            <button role="tab" aria-selected="false" data-shot="weather" data-alt="Weather: London with a 5-day forecast, plus Tokyo and New York">Weather</button>
+            <button role="tab" aria-selected="false" data-shot="ai" data-alt="AI: Claude, Gemini and ChatGPT buttons with pinned chats">AI</button>
+            <button role="tab" aria-selected="false" data-shot="messages" data-alt="Messages: WhatsApp, Telegram, Phone Link and Google Messages, a quick message and contacts">Messages</button>
+            <button role="tab" aria-selected="false" data-shot="music" data-alt="Music: volume slider and lyrics panel">Music</button>
+          </div>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="band intro">
+      <p class="statement">Most dashboards want a browser tab of their own. Glass lives on the desktop you already look at, takes 84 pixels of it when folded, and opens toward the middle of the screen from either edge.</p>
+    </section>
+
+    <section class="slab inside" id="inside">
+      <h2>What's inside</h2>
+      <div class="tiles">
+        <article class="tile tile-lead">
+          <img src="screenshots/focus.jpg" width="436" height="800" alt="" loading="lazy">
+          <div>
+            <h3>Focus mode</h3>
+            <p>Pick 15, 25 or 50 minutes. The other sections step aside, a chime marks the end, and a short break starts on its own. Every fourth break runs 15 minutes, and the folded sidebar counts down.</p>
+            <span class="chip">Minutes logged per day</span>
+          </div>
+        </article>
+        <article class="tile">
+          <h3>Tasks and notes</h3>
+          <p>Add, tick off and search. A dot on the sidebar shows when something is still open.</p>
+          <span class="chip">Ctrl+Enter saves a note</span>
+        </article>
+        <article class="tile">
+          <h3>Calendar</h3>
+          <p>Paste the iCal link from Google, iCloud or Outlook. Repeating events included.</p>
+          <span class="chip">Up to 10 calendars</span>
+        </article>
+        <article class="tile">
+          <h3>Weather</h3>
+          <p>A 5-day forecast for your city, current weather for five more, °C or °F.</p>
+          <span class="chip">From Open-Meteo</span>
+        </article>
+        <article class="tile">
+          <h3>AI chats</h3>
+          <p>Open Claude, Gemini or ChatGPT, pin the chats you return to, list your latest ones.</p>
+          <span class="chip">Reads Chrome or Edge history</span>
+        </article>
+        <article class="tile">
+          <h3>Messages</h3>
+          <p>WhatsApp, Telegram, Phone Link and Google Messages. Write a quick message, send it from WhatsApp.</p>
+          <span class="chip">Recent ones from notifications</span>
+        </article>
+        <article class="tile tile-wide">
+          <h3>Music</h3>
+          <p>Whatever Windows is playing: play and pause, skip, scrub, volume, and timed lyrics.</p>
+          <span class="chip">Spotify, YouTube, Media Player</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="band layouts">
+      <div class="layouts-copy">
+        <h2>A sidebar, or a bar.</h2>
+        <p>Stand it against the left or right edge, or turn it into a bar along the top or bottom of the screen. The panel opens toward the middle either way, stays clear of the taskbar, and Glass remembers where you left it.</p>
+        <ul class="facts">
+          <li><strong>Pin</strong> it above other windows, or let it sit behind them on the desktop.</li>
+          <li><strong>Tint</strong> the glass from fully clear to frosted for busy wallpapers.</li>
+          <li><strong>Start</strong> it each time you sign in to Windows.</li>
+        </ul>
+      </div>
+      <img class="layouts-shot" src="screenshots/horizontal.jpg" width="819" height="756" alt="Glass as a horizontal bar along the top of the screen, with the Weather panel open below it" loading="lazy">
+    </section>
+
+    <section class="slab privacy" id="privacy">
+      <div class="privacy-head">
+        <h2>Nothing to sign up for.</h2>
+        <p>Your tasks, notes, contacts and settings stay in one file next to the app. These are the only times Glass talks to the internet:</p>
+      </div>
+      <dl class="ledger">
+        <div><dt>Weather</dt><dd>The position of the cities you pick, sent to Open-Meteo.</dd></div>
+        <div><dt>Lyrics</dt><dd>The song's title and artist, sent to LRCLIB while the Lyrics panel is open.</dd></div>
+        <div><dt>Calendars</dt><dd>A download of the calendars you connect, from your own provider.</dd></div>
+      </dl>
+      <p class="note">Recent chats and recent messages are off until you turn them on, are read on your PC, and are never saved.</p>
+    </section>
+
+    <section class="band install" id="install">
+      <h2>Install in a minute.</h2>
+      <ol class="steps">
+        <li><span class="step-n">1</span><div><h3>Download</h3><p><a href="https://github.com/danny19862025/glass-dashboard/releases/latest/download/Glass.exe">Glass.exe</a>, 8 MB, from the latest release.</p></div></li>
+        <li><span class="step-n">2</span><div><h3>Give it a folder</h3><p>Move it somewhere you'll keep, like <code>Documents\Glass</code>. Your data is saved next to it.</p></div></li>
+        <li><span class="step-n">3</span><div><h3>Open it</h3><p>Double-click. If Windows says it protected your PC, choose More info, then Run anyway: the app isn't code-signed yet.</p></div></li>
+      </ol>
+      <p class="note">Needs the Microsoft Edge WebView2 Runtime, already part of Windows 11. <a href="https://github.com/danny19862025/glass-dashboard#install">Full install guide</a></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <a class="mark" href="#top" aria-label="Glass, back to top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7.5h12M6 12h12M6 16.5h12"/></svg>
+      Glass
+    </a>
+    <p>Written in Rust by <a href="https://github.com/danny19862025">danny19862025</a>.</p>
+    <nav aria-label="Elsewhere">
+      <a href="https://github.com/danny19862025/glass-dashboard">GitHub</a>
+      <a href="https://github.com/danny19862025/glass-dashboard/releases">Releases</a>
+      <a href="https://buymeacoffee.com/danny1986">Buy me a coffee</a>
+    </nav>
+  </footer>
+
+  <script src="site.js"></script>
+</body>
+</html>

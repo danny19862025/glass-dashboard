@@ -8,10 +8,11 @@ pub const AI_PAGES: [(&str, &str); 3] = [
     ("chatgpt", "https://chatgpt.com/"),
 ];
 
-const PAGES: [(&str, &str); 4] = [
+const PAGES: [(&str, &str); 5] = [
     ("phonelink", "ms-phone:"),
     ("googlemessages", "https://messages.google.com/web/conversations"),
     ("github", "https://github.com/danny19862025/glass-dashboard"),
+    ("website", "https://danny19862025.github.io/glass-dashboard/"),
     ("coffee", "https://buymeacoffee.com/danny1986"),
 ];
 
@@ -143,6 +144,7 @@ mod tests {
         assert_eq!(page("coffee").as_deref(), Some("https://buymeacoffee.com/danny1986"));
         assert!(page("whatsapp").is_some());
         assert!(page("telegram").is_some());
+        assert_eq!(page("website").as_deref(), Some("https://danny19862025.github.io/glass-dashboard/"));
         assert!(page("https://example.com").is_none());
         assert!(page("").is_none());
     }
