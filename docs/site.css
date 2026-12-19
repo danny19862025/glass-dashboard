@@ -135,7 +135,8 @@ code { font: 500 0.92em/1 ui-monospace, "Cascadia Mono", Consolas, monospace; co
 /* Install: three numbered steps. */
 .install h2 { margin-bottom: clamp(36px, 4vw, 56px); }
 .steps { list-style: none; margin: 0 0 48px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
-.steps li { display: flex; gap: 18px; align-items: flex-start; padding-top: 22px; border-top: 1px solid var(--hair-strong); }
+.steps li { position: relative; display: flex; gap: 18px; align-items: flex-start; padding-top: 22px; }
+.steps li::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--hair-strong); transform-origin: left; }
 .steps div { display: flex; flex-direction: column; gap: 8px; }
 .steps p a { color: var(--accent); text-underline-offset: 3px; }
 .step-n { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%;
@@ -146,6 +147,31 @@ code { font: 500 0.92em/1 ui-monospace, "Cascadia Mono", Consolas, monospace; co
 .foot p { color: var(--ink-3); }
 .foot p a { color: var(--ink-2); }
 .foot nav { display: flex; gap: 24px; margin-left: auto; }
+
+/* Motion. One curve throughout; nothing loops. Hidden states apply only when
+   the script has marked the page (html.js), so it reads fine without it. */
+@keyframes rise { from { opacity: 0; transform: translateY(32px); } }
+@keyframes drop { from { opacity: 0; transform: translateY(-18px); } }
+@keyframes settle { from { opacity: 0; transform: scale(1.14) translateY(28px); } }
+@keyframes fade { from { opacity: 0; } }
+.js .top { animation: drop 700ms var(--ease) both; }
+.js .rise { animation: rise 900ms var(--ease) both; animation-delay: calc(150ms + var(--d, 0) * 110ms); }
+.js .shot-frame { animation: settle 1300ms var(--ease) both 250ms; }
+.js .stage figcaption { animation: fade 800ms var(--ease) both 900ms; }
+
+/* Scrolling through the hero draws the slab back and lifts the app (site.js sets --hero-p, 0 to 1). */
+.hero { transform: scale(calc(1 - var(--hero-p, 0) * 0.06)); transform-origin: 50% 0; }
+.shot-frame { translate: 0 calc(var(--hero-p, 0) * -48px); }
+
+.js [data-reveal] { opacity: 0; transform: translateY(36px);
+  transition: opacity 800ms var(--ease), transform 1000ms var(--ease); transition-delay: calc(var(--d, 0) * 90ms); }
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+.js .steps li[data-reveal]::before { transform: scaleX(0); transition: transform 1100ms var(--ease); transition-delay: calc(200ms + var(--d, 0) * 120ms); }
+.js .steps li[data-reveal].is-in::before { transform: scaleX(1); }
+
+/* The statement lights up word by word as it scrolls past (site.js adds .lit). */
+.statement .word { color: var(--ink); opacity: 0.22; transition: opacity 260ms var(--ease); }
+.statement .word.lit { opacity: 1; }
 
 @media (max-width: 960px) {
   .hero, .layouts, .privacy { grid-template-columns: minmax(0, 1fr); }
@@ -169,5 +195,9 @@ code { font: 500 0.92em/1 ui-monospace, "Cascadia Mono", Consolas, monospace; co
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before { transition: none !important; }
+  *, *::before { transition: none !important; animation: none !important; }
+  .hero { transform: none; }
+  .shot-frame { translate: none; }
+  .js [data-reveal], .statement .word { opacity: 1; transform: none; }
+  .js .steps li[data-reveal]::before { transform: none; }
 }

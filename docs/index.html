@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500&display=swap">
   <link rel="stylesheet" href="site.css">
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
   <header class="top">
@@ -29,16 +30,16 @@
   <main id="top">
     <section class="hero slab">
       <div class="hero-copy">
-        <h1>Your desk, folded into a pane of glass.</h1>
-        <p class="lead">Glass is a sidebar that floats over your Windows wallpaper. Tasks, a focus timer, your calendar, weather, AI chats, messages and music sit one click away, then fold back into a slim pill.</p>
-        <div class="actions">
+        <h1 class="rise" style="--d:0">Your desk, folded into a pane of glass.</h1>
+        <p class="lead rise" style="--d:1">Glass is a sidebar that floats over your Windows wallpaper. Tasks, a focus timer, your calendar, weather, AI chats, messages and music sit one click away, then fold back into a slim pill.</p>
+        <div class="actions rise" style="--d:2">
           <a class="pill pill-accent" href="https://github.com/danny19862025/glass-dashboard/releases/latest/download/Glass.exe">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>
             Download for Windows
           </a>
           <a class="pill" href="https://github.com/danny19862025/glass-dashboard">View the code</a>
         </div>
-        <ul class="chips" aria-label="At a glance">
+        <ul class="chips rise" style="--d:3" aria-label="At a glance">
           <li>8 MB, no installer</li>
           <li>Windows 10 and 11</li>
           <li>No account</li>
@@ -66,13 +67,13 @@
     </section>
 
     <section class="band intro">
-      <p class="statement">Most dashboards want a browser tab of their own. Glass lives on the desktop you already look at, takes 84 pixels of it when folded, and opens toward the middle of the screen from either edge.</p>
+      <p class="statement" id="statement">Most dashboards want a browser tab of their own. Glass lives on the desktop you already look at, takes 84 pixels of it when folded, and opens toward the middle of the screen from either edge.</p>
     </section>
 
     <section class="slab inside" id="inside">
-      <h2>What's inside</h2>
+      <h2 data-reveal>What's inside</h2>
       <div class="tiles">
-        <article class="tile tile-lead">
+        <article data-reveal style="--d:0" class="tile tile-lead">
           <img src="screenshots/focus.jpg" width="436" height="800" alt="" loading="lazy">
           <div>
             <h3>Focus mode</h3>
@@ -80,32 +81,32 @@
             <span class="chip">Minutes logged per day</span>
           </div>
         </article>
-        <article class="tile">
+        <article data-reveal style="--d:1" class="tile">
           <h3>Tasks and notes</h3>
           <p>Add, tick off and search. A dot on the sidebar shows when something is still open.</p>
           <span class="chip">Ctrl+Enter saves a note</span>
         </article>
-        <article class="tile">
+        <article data-reveal style="--d:2" class="tile">
           <h3>Calendar</h3>
           <p>Paste the iCal link from Google, iCloud or Outlook. Repeating events included.</p>
           <span class="chip">Up to 10 calendars</span>
         </article>
-        <article class="tile">
+        <article data-reveal style="--d:3" class="tile">
           <h3>Weather</h3>
           <p>A 5-day forecast for your city, current weather for five more, °C or °F.</p>
           <span class="chip">From Open-Meteo</span>
         </article>
-        <article class="tile">
+        <article data-reveal style="--d:4" class="tile">
           <h3>AI chats</h3>
           <p>Open Claude, Gemini or ChatGPT, pin the chats you return to, list your latest ones.</p>
           <span class="chip">Reads Chrome or Edge history</span>
         </article>
-        <article class="tile">
+        <article data-reveal style="--d:5" class="tile">
           <h3>Messages</h3>
           <p>WhatsApp, Telegram, Phone Link and Google Messages. Write a quick message, send it from WhatsApp.</p>
           <span class="chip">Recent ones from notifications</span>
         </article>
-        <article class="tile tile-wide">
+        <article data-reveal style="--d:6" class="tile tile-wide">
           <h3>Music</h3>
           <p>Whatever Windows is playing: play and pause, skip, scrub, volume, and timed lyrics.</p>
           <span class="chip">Spotify, YouTube, Media Player</span>
@@ -114,7 +115,7 @@
     </section>
 
     <section class="band layouts">
-      <div class="layouts-copy">
+      <div class="layouts-copy" data-reveal>
         <h2>A sidebar, or a bar.</h2>
         <p>Stand it against the left or right edge, or turn it into a bar along the top or bottom of the screen. The panel opens toward the middle either way, stays clear of the taskbar, and Glass remembers where you left it.</p>
         <ul class="facts">
@@ -123,30 +124,30 @@
           <li><strong>Start</strong> it each time you sign in to Windows.</li>
         </ul>
       </div>
-      <img class="layouts-shot" src="screenshots/horizontal.jpg" width="819" height="756" alt="Glass as a horizontal bar along the top of the screen, with the Weather panel open below it" loading="lazy">
+      <img data-reveal style="--d:2" class="layouts-shot" src="screenshots/horizontal.jpg" width="819" height="756" alt="Glass as a horizontal bar along the top of the screen, with the Weather panel open below it" loading="lazy">
     </section>
 
     <section class="slab privacy" id="privacy">
-      <div class="privacy-head">
+      <div class="privacy-head" data-reveal>
         <h2>Nothing to sign up for.</h2>
         <p>Your tasks, notes, contacts and settings stay in one file next to the app. These are the only times Glass talks to the internet:</p>
       </div>
       <dl class="ledger">
-        <div><dt>Weather</dt><dd>The position of the cities you pick, sent to Open-Meteo.</dd></div>
-        <div><dt>Lyrics</dt><dd>The song's title and artist, sent to LRCLIB while the Lyrics panel is open.</dd></div>
-        <div><dt>Calendars</dt><dd>A download of the calendars you connect, from your own provider.</dd></div>
+        <div data-reveal style="--d:1"><dt>Weather</dt><dd>The position of the cities you pick, sent to Open-Meteo.</dd></div>
+        <div data-reveal style="--d:2"><dt>Lyrics</dt><dd>The song's title and artist, sent to LRCLIB while the Lyrics panel is open.</dd></div>
+        <div data-reveal style="--d:3"><dt>Calendars</dt><dd>A download of the calendars you connect, from your own provider.</dd></div>
       </dl>
-      <p class="note">Recent chats and recent messages are off until you turn them on, are read on your PC, and are never saved.</p>
+      <p class="note" data-reveal style="--d:4">Recent chats and recent messages are off until you turn them on, are read on your PC, and are never saved.</p>
     </section>
 
     <section class="band install" id="install">
-      <h2>Install in a minute.</h2>
+      <h2 data-reveal>Install in a minute.</h2>
       <ol class="steps">
-        <li><span class="step-n">1</span><div><h3>Download</h3><p><a href="https://github.com/danny19862025/glass-dashboard/releases/latest/download/Glass.exe">Glass.exe</a>, 8 MB, from the latest release.</p></div></li>
-        <li><span class="step-n">2</span><div><h3>Give it a folder</h3><p>Move it somewhere you'll keep, like <code>Documents\Glass</code>. Your data is saved next to it.</p></div></li>
-        <li><span class="step-n">3</span><div><h3>Open it</h3><p>Double-click. If Windows says it protected your PC, choose More info, then Run anyway: the app isn't code-signed yet.</p></div></li>
+        <li data-reveal style="--d:1"><span class="step-n">1</span><div><h3>Download</h3><p><a href="https://github.com/danny19862025/glass-dashboard/releases/latest/download/Glass.exe">Glass.exe</a>, 8 MB, from the latest release.</p></div></li>
+        <li data-reveal style="--d:2"><span class="step-n">2</span><div><h3>Give it a folder</h3><p>Move it somewhere you'll keep, like <code>Documents\Glass</code>. Your data is saved next to it.</p></div></li>
+        <li data-reveal style="--d:3"><span class="step-n">3</span><div><h3>Open it</h3><p>Double-click. If Windows says it protected your PC, choose More info, then Run anyway: the app isn't code-signed yet.</p></div></li>
       </ol>
-      <p class="note">Needs the Microsoft Edge WebView2 Runtime, already part of Windows 11. <a href="https://github.com/danny19862025/glass-dashboard#install">Full install guide</a></p>
+      <p class="note" data-reveal style="--d:4">Needs the Microsoft Edge WebView2 Runtime, already part of Windows 11. <a href="https://github.com/danny19862025/glass-dashboard#install">Full install guide</a></p>
     </section>
   </main>
 
