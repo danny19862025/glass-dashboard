@@ -6,7 +6,7 @@
 
 const MAIL_POLL_MS = 180000;
 const MAIL_PROVIDERS = {
-  gmail: { name: "Gmail", help: "Create one at myaccount.google.com/apppasswords. Google asks for 2-Step Verification first." },
+  gmail: { name: "Gmail", help: "Create one at myaccount.google.com/apppasswords (Google asks for 2-Step Verification first) and paste the 16 letters; spaces are fine." },
   icloud: { name: "iCloud Mail", help: "Create an app-specific password at account.apple.com, under Sign-In and Security." },
   yahoo: { name: "Yahoo Mail", help: "Create one in your Yahoo account, under Account security, Generate app password." },
   other: { name: "your mail", help: "Use your provider's IMAP server and an app password. Glass connects on port 993 with SSL unless you set another." },

@@ -61,7 +61,7 @@ pub fn read_latest(account: &MailAccount, password: &str) -> Result<Vec<Email>, 
     let mut client = imap::Client::new(open(account)?);
     client.read_greeting().map_err(|e| format!("The mail server did not answer: {e}"))?;
     let mut session = client.login(&account.address, password).map_err(|(e, _)| match e {
-        imap::Error::No(_) | imap::Error::Bad(_) => String::from("Sign-in was refused. Check the address and the app password."),
+        imap::Error::No(reason) | imap::Error::Bad(reason) => refusal(&reason, password),
         other => format!("Could not sign in: {other}"),
     })?;
     let read = |session: &mut imap::Session<_>| -> imap::error::Result<Vec<Email>> {
@@ -83,6 +83,35 @@ pub fn read_latest(account: &MailAccount, password: &str) -> Result<Vec<Email>, 
     let mut emails = result?;
     emails.sort_by_key(|e| std::cmp::Reverse(e.time));
     Ok(emails)
+}
+
+/// Explains a refused sign-in using the server's own words, which say whether
+/// the password, the account or a setting is the problem. The password is
+/// scrubbed from them in case a server ever repeats it.
+pub fn refusal(reason: &str, password: &str) -> String {
+    let mut said = reason.trim().to_string();
+    if !password.is_empty() {
+        said = said.replace(password, "(password)");
+    }
+    let lower = said.to_lowercase();
+    let hint = if lower.contains("application-specific") || lower.contains("app password") {
+        "This account needs an app password, not your normal password."
+    } else if lower.contains("web browser") || lower.contains("webalert") {
+        "Sign in to this mail account in a web browser once, then try again."
+    } else {
+        "Check the address, the provider and the app password."
+    };
+    if said.is_empty() {
+        format!("Sign-in was refused. {hint}")
+    } else {
+        format!("Sign-in was refused: {said}. {hint}")
+    }
+}
+
+/// App passwords never contain spaces; Gmail shows its own in four groups
+/// with spaces, and a copy often picks up a line break too.
+pub fn clean_password(raw: &str) -> String {
+    raw.chars().filter(|c| !c.is_whitespace()).collect()
 }
 
 /// What the page sends to connect an account.
@@ -108,7 +137,8 @@ impl ConnectRequest {
         let port = if self.provider == "other" && self.port != 0 { self.port } else { 993 };
         let account = MailAccount { address: self.address.trim().to_string(), provider: self.provider.clone(), host, port };
         account.validate()?;
-        if self.password.trim().is_empty() || self.password.len() > 256 {
+        let password = clean_password(&self.password);
+        if password.is_empty() || password.len() > 256 {
             return Err(String::from("Paste the app password."));
         }
         Ok(account)
@@ -160,10 +190,11 @@ impl Mailbox {
     /// kept: the password goes to Credential Manager and the account to the data file.
     pub fn connect(self: &Arc<Self>, request: ConnectRequest) -> Result<(), String> {
         let account = request.account()?;
+        let password = clean_password(&request.password);
         *self.lock() = View { status: Status::Connecting, message: None, emails: Vec::new() };
         let mailbox = Arc::clone(self);
         let spawned = std::thread::Builder::new().name(String::from("mail sign-in")).spawn(move || {
-            let view = match read_latest(&account, &request.password).and_then(|emails| mailbox.keep(account, &request.password).map(|()| emails)) {
+            let view = match read_latest(&account, &password).and_then(|emails| mailbox.keep(account, &password).map(|()| emails)) {
                 Ok(emails) => View { status: Status::Ok, message: None, emails },
                 Err(message) => View { status: Status::Error, message: Some(message), emails: Vec::new() },
             };
@@ -251,6 +282,19 @@ mod tests {
         let error = super::read_latest(&account, "secret-pw").expect_err("cannot connect");
         assert!(error.starts_with("Could not reach imap.example.invalid"), "{error}");
         assert!(!error.contains("secret-pw"));
+    }
+
+    #[test]
+    fn pasted_passwords_lose_spaces_and_refusals_keep_the_server_reason() {
+        assert_eq!(super::clean_password(" abcd efgh\tijkl mnop\r\n"), "abcdefghijklmnop");
+        assert_eq!(super::clean_password("ab12-cd34-ef56-gh78"), "ab12-cd34-ef56-gh78");
+
+        let bad = super::refusal("[AUTHENTICATIONFAILED] Invalid credentials (Failure)", "pw123");
+        assert!(bad.contains("Invalid credentials"), "{bad}");
+        let gmail = super::refusal("[ALERT] Application-specific password required: https://support.google.com/accounts/answer/185833 (Failure)", "pw");
+        assert!(gmail.contains("needs an app password"), "{gmail}");
+        let echoed = super::refusal("LOGIN failed for secret-pw", "secret-pw");
+        assert!(!echoed.contains("secret-pw"), "{echoed}");
     }
 
     fn request(provider: &str, address: &str, host: &str, password: &str) -> ConnectRequest {
