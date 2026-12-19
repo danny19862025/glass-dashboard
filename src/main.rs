@@ -6,8 +6,10 @@ mod history;
 mod ical;
 mod inbox;
 mod links;
+mod mail;
 mod media;
 mod protocol;
+mod secret;
 mod shape;
 mod startup;
 mod store;
@@ -193,6 +195,7 @@ fn main() -> wry::Result<()> {
             feeds: feeds::start(Arc::clone(&store)),
             recents: history::start(Arc::clone(&store)),
             inbox: inbox::start(Arc::clone(&store)),
+            mail: mail::start(Arc::clone(&store)),
             media: Arc::clone(&player),
         };
         (store, background)

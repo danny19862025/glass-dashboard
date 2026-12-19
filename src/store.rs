@@ -48,6 +48,35 @@ pub struct Contact {
     pub phone: String,
 }
 
+/// The mail account the Mail section reads. The app password is kept in
+/// Windows Credential Manager, never here.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct MailAccount {
+    pub address: String,
+    /// `gmail`, `icloud`, `yahoo` or `other`.
+    pub provider: String,
+    pub host: String,
+    pub port: u16,
+}
+
+impl MailAccount {
+    pub fn validate(&self) -> Result<(), String> {
+        let a = &self.address;
+        let address_ok = a.len() <= 254 && a.contains('@') && !a.starts_with('@') && !a.ends_with('@') && !a.chars().any(|c| c.is_whitespace() || c.is_control());
+        if !address_ok {
+            return Err(String::from("Enter the full email address."));
+        }
+        let host_ok = !self.host.is_empty() && self.host.len() <= 253 && self.host.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-');
+        if !host_ok || self.port == 0 {
+            return Err(String::from("Enter the mail server's IMAP address, such as imap.example.com."));
+        }
+        if !matches!(self.provider.as_str(), "gmail" | "icloud" | "yahoo" | "other") {
+            return Err(String::from("unknown mail provider"));
+        }
+        Ok(())
+    }
+}
+
 /// The place the weather is shown for, picked from a city search.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct WeatherPlace {
@@ -83,6 +112,8 @@ pub struct Dashboard {
     /// `"c"` or `"f"`.
     pub weather_unit: String,
     pub contacts: Vec<Contact>,
+    /// Set and cleared only by the Mail connect and disconnect requests.
+    pub mail: Option<MailAccount>,
 }
 
 pub const MAX_PINS: usize = 20;
@@ -234,6 +265,7 @@ impl Default for Dashboard {
             weather_cities: Vec::new(),
             weather_unit: String::from("c"),
             contacts: Vec::new(),
+            mail: None,
         }
     }
 }

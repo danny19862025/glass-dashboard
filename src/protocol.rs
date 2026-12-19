@@ -7,11 +7,13 @@ use std::sync::Arc;
 use crate::feeds::Feeds;
 use crate::history::Recents;
 use crate::inbox::Inbox;
+use crate::mail::Mailbox;
 use crate::media::Media;
 use crate::store::{Dashboard, Store};
 
 const INDEX_HTML: &str = include_str!("../static/index.html");
 const STYLE_CSS: &str = include_str!("../static/style.css");
+const PANELS_CSS: &str = include_str!("../static/panels.css");
 const APP_JS: &str = include_str!("../static/app.js");
 const SHELL_JS: &str = include_str!("../static/shell.js");
 const SECTIONS_JS: &str = include_str!("../static/sections.js");
@@ -22,12 +24,14 @@ const FOCUS_JS: &str = include_str!("../static/focus.js");
 const MESSAGES_JS: &str = include_str!("../static/messages.js");
 const MUSIC_JS: &str = include_str!("../static/music.js");
 const LYRICS_JS: &str = include_str!("../static/lyrics.js");
+const MAIL_JS: &str = include_str!("../static/mail.js");
 
 /// The background workers the page reads from.
 pub struct Background {
     pub feeds: Arc<Feeds>,
     pub recents: Arc<Recents>,
     pub inbox: Arc<Inbox>,
+    pub mail: Arc<Mailbox>,
     pub media: Arc<Media>,
 }
 
@@ -66,10 +70,11 @@ pub fn error_page(message: &str) -> Reply {
 }
 
 pub fn handle(store: &Store, background: &Background, request: &Request<Vec<u8>>) -> Reply {
-    let Background { feeds, recents, inbox, media } = background;
+    let Background { feeds, recents, inbox, media, mail } = background;
     match (request.method(), request.uri().path()) {
         (&Method::GET, "/") => reply(StatusCode::OK, "text/html; charset=utf-8", INDEX_HTML.as_bytes()),
         (&Method::GET, "/style.css") => reply(StatusCode::OK, "text/css; charset=utf-8", STYLE_CSS.as_bytes()),
+        (&Method::GET, "/panels.css") => reply(StatusCode::OK, "text/css; charset=utf-8", PANELS_CSS.as_bytes()),
         (&Method::GET, "/app.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", APP_JS.as_bytes()),
         (&Method::GET, "/shell.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", SHELL_JS.as_bytes()),
         (&Method::GET, "/sections.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", SECTIONS_JS.as_bytes()),
@@ -77,9 +82,26 @@ pub fn handle(store: &Store, background: &Background, request: &Request<Vec<u8>>
         (&Method::GET, "/focus.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", FOCUS_JS.as_bytes()),
         (&Method::GET, "/weather.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", WEATHER_JS.as_bytes()),
         (&Method::GET, "/messages.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", MESSAGES_JS.as_bytes()),
+        (&Method::GET, "/mail.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", MAIL_JS.as_bytes()),
         (&Method::GET, "/lyrics.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", LYRICS_JS.as_bytes()),
         (&Method::GET, "/music.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", MUSIC_JS.as_bytes()),
         (&Method::GET, "/api/media") => json(media.snapshot_json(), "what is playing"),
+        (&Method::GET, "/api/mail/recent") => json(mail.snapshot_json(), "the inbox"),
+        (&Method::POST, "/api/mail/refresh") => {
+            mail.refresh_soon();
+            reply(StatusCode::NO_CONTENT, "text/plain", &b""[..])
+        }
+        (&Method::POST, "/api/mail/connect") => match serde_json::from_slice(request.body()) {
+            Ok(connect) => match mail.connect(connect) {
+                Ok(()) => reply(StatusCode::ACCEPTED, "text/plain", &b""[..]),
+                Err(e) => text(StatusCode::BAD_REQUEST, e),
+            },
+            Err(e) => text(StatusCode::BAD_REQUEST, format!("invalid mail account: {e}")),
+        },
+        (&Method::POST, "/api/mail/disconnect") => match mail.disconnect() {
+            Ok(()) => reply(StatusCode::NO_CONTENT, "text/plain", &b""[..]),
+            Err(e) => text(StatusCode::INTERNAL_SERVER_ERROR, e),
+        },
         (&Method::GET, "/api/messages/recent") => json(inbox.snapshot_json(), "recent messages"),
         (&Method::POST, "/api/messages/refresh") => {
             inbox.refresh_soon();
@@ -107,7 +129,7 @@ pub fn handle(store: &Store, background: &Background, request: &Request<Vec<u8>>
             Err(e) => text(StatusCode::INTERNAL_SERVER_ERROR, format!("could not encode state: {e}")),
         },
         (&Method::PUT, "/api/state") => {
-            let next: Dashboard = match serde_json::from_slice(request.body()) {
+            let mut next: Dashboard = match serde_json::from_slice(request.body()) {
                 Ok(next) => next,
                 Err(e) => return text(StatusCode::BAD_REQUEST, format!("invalid dashboard data: {e}")),
             };
@@ -115,6 +137,9 @@ pub fn handle(store: &Store, background: &Background, request: &Request<Vec<u8>>
                 return text(StatusCode::BAD_REQUEST, e);
             }
             let before = store.snapshot();
+            // The page may hold an out-of-date account while a sign-in runs; only
+            // the connect and disconnect requests change it.
+            next.mail = before.mail.clone();
             let calendars_changed = before.calendars != next.calendars;
             let history_changed = before.read_history != next.read_history;
             let inbox_changed = before.read_notifications != next.read_notifications;
@@ -151,7 +176,9 @@ mod tests {
         let (feeds, feeds_wake) = Feeds::new();
         let (recents, recents_wake) = Recents::new();
         let (inbox, _) = Inbox::new();
-        (Background { feeds, recents, inbox, media: Media::new().0 }, (feeds_wake, recents_wake))
+        let unused = Arc::new(Store::open(std::env::temp_dir().join("glass-mail-unused.json")).expect("open"));
+        let (mail, _) = Mailbox::new(unused);
+        (Background { feeds, recents, inbox, media: Media::new().0, mail }, (feeds_wake, recents_wake))
     }
 
     fn request(method: Method, path: &str, body: &[u8]) -> Request<Vec<u8>> {
@@ -220,7 +247,7 @@ mod tests {
         let page = handle(&store, &bg, &request(Method::GET, "/", b""));
         assert_eq!(page.status(), StatusCode::OK);
         assert!(std::str::from_utf8(page.body()).expect("utf8").contains("timer-toggle"));
-        for script in ["/app.js", "/shell.js", "/sections.js", "/events.js", "/ai.js", "/weather.js", "/focus.js", "/messages.js", "/music.js", "/lyrics.js"] {
+        for script in ["/app.js", "/shell.js", "/sections.js", "/events.js", "/ai.js", "/weather.js", "/focus.js", "/messages.js", "/music.js", "/lyrics.js", "/mail.js"] {
             assert_eq!(handle(&store, &bg, &request(Method::GET, script, b"")).status(), StatusCode::OK, "{script}");
         }
     }
@@ -280,6 +307,10 @@ mod tests {
         let contact = |phone: &str| format!(r#"{{"contacts":[{{"id":"c1","name":"Sam","phone":"{phone}"}}]}}"#);
         assert_eq!(put(&contact("0400 111 222")), StatusCode::BAD_REQUEST);
         assert_eq!(put(&contact("61400111222")), StatusCode::NO_CONTENT);
+
+        let planted = r#"{"mail":{"address":"me@evil.example","provider":"other","host":"evil.example","port":993}}"#;
+        assert_eq!(put(planted), StatusCode::NO_CONTENT);
+        assert!(store.snapshot().mail.is_none(), "only the connect request may set the mail account");
         let recent = handle(&store, &bg, &request(Method::GET, "/api/ai/recent", b""));
         assert_eq!(recent.status(), StatusCode::OK);
         std::fs::remove_file(&path).expect("clean up test file");

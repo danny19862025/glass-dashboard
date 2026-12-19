@@ -8,11 +8,14 @@ pub const AI_PAGES: [(&str, &str); 3] = [
     ("chatgpt", "https://chatgpt.com/"),
 ];
 
-const PAGES: [(&str, &str); 5] = [
+const PAGES: [(&str, &str); 8] = [
     ("phonelink", "ms-phone:"),
     ("googlemessages", "https://messages.google.com/web/conversations"),
     ("github", "https://github.com/danny19862025/glass-dashboard"),
     ("website", "https://danny19862025.github.io/glass-dashboard/"),
+    ("gmail", "https://mail.google.com/mail/u/0/#inbox"),
+    ("icloud", "https://www.icloud.com/mail/"),
+    ("yahoo", "https://mail.yahoo.com/"),
     ("coffee", "https://buymeacoffee.com/danny1986"),
 ];
 
