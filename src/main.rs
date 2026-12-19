@@ -38,6 +38,7 @@ enum WidgetEvent {
     Tint(u8),
     OpenLink(String),
     Startup(bool),
+    NotificationSettings,
 }
 
 /// The only pages the widget will open. The page names a service; it never
@@ -59,6 +60,7 @@ impl WidgetEvent {
             "pin:off" => Some(Self::Pin(false)),
             "startup:on" => Some(Self::Startup(true)),
             "startup:off" => Some(Self::Startup(false)),
+            "settings:notifications" => Some(Self::NotificationSettings),
             other if other.starts_with("tint:") => {
                 let value: u8 = other["tint:".len()..].parse().ok()?;
                 Some(Self::Tint(value.min(100)))
@@ -120,7 +122,7 @@ fn set_layer(window: &Window, on_top: bool) {
 /// lets the browser come to the front. Handing the link to explorer.exe instead
 /// opened it in a background tab behind whatever window was already in front.
 #[cfg(windows)]
-fn open_in_browser(url: &str) {
+fn shell_open(url: &str) {
     use windows_sys::Win32::UI::Shell::ShellExecuteW;
     use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
@@ -137,7 +139,7 @@ fn open_in_browser(url: &str) {
 }
 
 #[cfg(not(windows))]
-fn open_in_browser(url: &str) {
+fn shell_open(url: &str) {
     let opener = if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
     if let Err(e) = std::process::Command::new(opener).arg(url).spawn() {
         eprintln!("could not open {url}: {e}");
@@ -268,7 +270,9 @@ fn main() -> wry::Result<()> {
                 placement.tint = tint;
                 save_at = settle();
             }
-            Event::UserEvent(WidgetEvent::OpenLink(url)) => open_in_browser(&url),
+            Event::UserEvent(WidgetEvent::OpenLink(url)) => shell_open(&url),
+            // Windows has no supported switch for Do not disturb; open the page that has it.
+            Event::UserEvent(WidgetEvent::NotificationSettings) => shell_open("ms-settings:notifications"),
             Event::WindowEvent { event: WindowEvent::Moved(pos), .. } => {
                 placement.remember(layout.rail_position(&window, pos));
                 save_at = settle();
@@ -314,6 +318,13 @@ mod tests {
         assert!(matches!(WidgetEvent::parse("tint:250"), Some(WidgetEvent::Tint(100))));
         assert!(WidgetEvent::parse("tint:abc").is_none());
         assert!(WidgetEvent::parse("tint:-1").is_none());
+    }
+
+    #[test]
+    fn shell_settings_messages_are_exact() {
+        assert!(matches!(WidgetEvent::parse("settings:notifications"), Some(WidgetEvent::NotificationSettings)));
+        assert!(matches!(WidgetEvent::parse("startup:on"), Some(WidgetEvent::Startup(true))));
+        assert!(WidgetEvent::parse("settings:ms-settings:privacy").is_none());
     }
 
     #[test]

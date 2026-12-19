@@ -15,7 +15,7 @@ cargo run --release
 - The panel opens toward the middle of the screen, so the sidebar can sit against
   either screen edge.
 - Drag the widget by the three lines at the top of the sidebar, or by the greeting.
-- The gear opens Settings: profile picture, open at sign-in, weather, calendars,
+- The gear opens Settings: profile picture, open at sign-in, calendars,
   your name, and a Glass tint slider (0% is fully transparent). Clicking your
   profile circle also opens it.
 - The pin button floats the widget above other windows. When it's off, the widget
@@ -30,7 +30,13 @@ cargo run --release
   (`HKCU\...\CurrentVersion\Run`, value "Glass Dashboard"), passing the data file
   in use with `--data` so it opens with the same tasks and settings. Keep the
   `.exe` and data file somewhere permanent before turning it on.
-- **Weather** (Settings) uses [Open-Meteo](https://open-meteo.com/), which needs no
+- **Focus mode**: press Focus on Home. A focus screen shows a countdown ring and
+  the task you're working on (Mark task done ticks it off), and the other sections
+  hide until you press Stop. After each session a chime plays, the widget opens and
+  a 5-minute break starts; every 4th break is 15 minutes. With the panel folded, the
+  sidebar shows the time left. "Turn on Do not disturb" opens Windows' notification
+  settings, since Windows has no supported way for apps to switch it.
+- **Weather** (its own sidebar button) uses [Open-Meteo](https://open-meteo.com/), which needs no
   account or key. Search for your city; only that city's position is sent. The
   header shows the current weather, and Home shows a 5-day forecast.
 

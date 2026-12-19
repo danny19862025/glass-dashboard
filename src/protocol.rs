@@ -16,6 +16,7 @@ const SECTIONS_JS: &str = include_str!("../static/sections.js");
 const EVENTS_JS: &str = include_str!("../static/events.js");
 const AI_JS: &str = include_str!("../static/ai.js");
 const WEATHER_JS: &str = include_str!("../static/weather.js");
+const FOCUS_JS: &str = include_str!("../static/focus.js");
 
 /// The background workers the page reads from.
 pub struct Background {
@@ -59,6 +60,7 @@ pub fn handle(store: &Store, background: &Background, request: &Request<Vec<u8>>
         (&Method::GET, "/shell.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", SHELL_JS.as_bytes()),
         (&Method::GET, "/sections.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", SECTIONS_JS.as_bytes()),
         (&Method::GET, "/events.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", EVENTS_JS.as_bytes()),
+        (&Method::GET, "/focus.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", FOCUS_JS.as_bytes()),
         (&Method::GET, "/weather.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", WEATHER_JS.as_bytes()),
         (&Method::GET, "/ai.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", AI_JS.as_bytes()),
         (&Method::GET, "/api/ai/recent") => match recents.snapshot_json() {
@@ -190,7 +192,7 @@ mod tests {
         let page = handle(&store, &bg, &request(Method::GET, "/", b""));
         assert_eq!(page.status(), StatusCode::OK);
         assert!(std::str::from_utf8(page.body()).expect("utf8").contains("timer-toggle"));
-        for script in ["/app.js", "/shell.js", "/sections.js", "/events.js", "/ai.js", "/weather.js"] {
+        for script in ["/app.js", "/shell.js", "/sections.js", "/events.js", "/ai.js", "/weather.js", "/focus.js"] {
             assert_eq!(handle(&store, &bg, &request(Method::GET, script, b"")).status(), StatusCode::OK, "{script}");
         }
     }

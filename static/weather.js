@@ -176,8 +176,7 @@ function renderWeather() {
 }
 
 function openWeatherSettings() {
-  if (currentView !== "settings") toggleView("settings");
-  $("weather-settings").scrollIntoView({ block: "start" });
+  if (currentView !== "weather") toggleView("weather");
   $("weather-query").focus();
 }
 

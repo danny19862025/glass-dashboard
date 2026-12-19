@@ -12,12 +12,14 @@
       <div class="brand-wrap">
         <div class="brand" data-drag title="Drag to move" id="brand" role="img" aria-label="Drag to move"><svg viewBox="0 0 24 24" class="icon"><path d="M5 7h14M5 12h14M5 17h14"/></svg></div>
       </div>
+      <button class="rail-btn rail-timer" data-view="focus" id="rail-timer" aria-label="Focus timer" title="Focus timer"><svg viewBox="0 0 48 48" class="rail-ring" aria-hidden="true"><circle class="track" cx="24" cy="24" r="20"/><circle class="progress" id="rail-progress" cx="24" cy="24" r="20"/></svg><span id="rail-timer-text">25</span></button>
       <button class="rail-btn" data-view="search" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" class="icon"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></button>
       <hr class="divider">
       <button class="rail-btn" data-view="home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" class="icon"><rect x="4" y="4" width="6" height="6" rx="3"/><rect x="14" y="4" width="6" height="6" rx="3"/><rect x="4" y="14" width="6" height="6" rx="3"/><rect x="14" y="14" width="6" height="6" rx="3"/></svg></button>
       <button class="rail-btn" data-view="tasks" aria-label="Tasks" title="Tasks"><svg viewBox="0 0 24 24" class="icon"><path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg><span class="dot" id="task-dot" hidden></span></button>
       <button class="rail-btn" data-view="notes" aria-label="Notes" title="Notes"><svg viewBox="0 0 24 24" class="icon"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 16h5"/></svg></button>
       <button class="rail-btn" data-view="calendar" aria-label="Calendar" title="Calendar"><svg viewBox="0 0 24 24" class="icon"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="dot" id="focus-dot" hidden></span></button>
+      <button class="rail-btn" data-view="weather" aria-label="Weather" title="Weather"><svg viewBox="0 0 24 24" class="icon"><path d="M8 2.5V4M3.4 4.9l1 1M2 9.5h1.5M12.6 4.9l-1 1M5 12a3.5 3.5 0 0 1 6-4.4M9.5 21h8a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8.5 15a3 3 0 0 0 1 6z"/></svg></button>
       <hr class="divider">
       <button class="rail-btn" data-view="ai" aria-label="AI assistants" title="AI assistants"><svg viewBox="0 0 24 24" class="icon"><path d="M5 18.5V6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H9z"/><path d="M9 9.5h6M9 12h3.5"/></svg></button>
       <span class="spacer"></span>
@@ -35,7 +37,6 @@
       </header>
 
       <section class="view" id="view-home" hidden>
-        <div class="panel weather-card" id="weather-card"></div>
         <div class="stats">
           <div class="stat"><strong id="stat-open">0</strong><p>Open</p></div>
           <div class="stat"><strong id="stat-done">0</strong><p>Done</p></div>
@@ -58,7 +59,7 @@
               <button data-min="50">50</button>
             </div>
             <div class="row">
-              <button class="primary" id="timer-toggle">Start</button>
+              <button class="primary" id="timer-toggle">Focus</button>
               <button id="timer-reset">Reset</button>
             </div>
           </div>
@@ -67,6 +68,48 @@
         <div class="panel week">
           <p class="label">Focus, last 7 days</p>
           <div id="week-chart" class="bars"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-focus" hidden>
+        <p class="label" id="focus-phase">Focus · session 1 of 4</p>
+        <div class="dial focus-ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="track" cx="60" cy="60" r="52"/>
+            <circle class="progress" id="focus-progress" cx="60" cy="60" r="52"/>
+          </svg>
+          <span id="focus-time" role="timer">25:00</span>
+        </div>
+        <label class="focus-task" for="focus-task">Working on<select id="focus-task"></select></label>
+        <div class="row">
+          <button class="primary" id="focus-toggle">Pause</button>
+          <button type="button" id="focus-stop">Stop</button>
+        </div>
+        <div class="row">
+          <button type="button" id="focus-done" disabled>Mark task done</button>
+          <button type="button" id="focus-skip" hidden>Skip break</button>
+        </div>
+        <p class="hint">Silence notifications while you focus: <button type="button" class="link" id="focus-dnd">turn on Do not disturb</button> in Windows settings.</p>
+      </section>
+
+      <section class="view" id="view-weather" hidden>
+        <div class="panel weather-card" id="weather-card"></div>
+        <div class="panel setting" id="weather-settings">
+          <div class="setting-head">
+            <span class="setting-title">Weather</span>
+            <div class="unit-toggle" role="group" aria-label="Temperature unit">
+              <button type="button" data-unit="c" aria-pressed="true">°C</button>
+              <button type="button" data-unit="f" aria-pressed="false">°F</button>
+            </div>
+          </div>
+          <p class="hint"><span id="weather-place"></span> <button type="button" class="link" id="weather-remove" hidden>Remove</button></p>
+          <form class="add add-row" id="weather-form">
+            <input id="weather-query" maxlength="80" placeholder="Search for your city" autocomplete="off">
+            <button type="submit" class="primary">Search</button>
+          </form>
+          <p class="hint error-text" id="weather-error" hidden></p>
+          <ul class="ai-items" id="weather-results" hidden></ul>
+          <p class="hint">Weather by Open-Meteo. Only the city you pick is sent to it.</p>
         </div>
       </section>
 
@@ -166,23 +209,6 @@
           </label>
           <p class="hint error-text" id="startup-error" hidden></p>
         </div>
-        <div class="panel setting" id="weather-settings">
-          <div class="setting-head">
-            <span class="setting-title">Weather</span>
-            <div class="unit-toggle" role="group" aria-label="Temperature unit">
-              <button type="button" data-unit="c" aria-pressed="true">°C</button>
-              <button type="button" data-unit="f" aria-pressed="false">°F</button>
-            </div>
-          </div>
-          <p class="hint"><span id="weather-place"></span> <button type="button" class="link" id="weather-remove" hidden>Remove</button></p>
-          <form class="add add-row" id="weather-form">
-            <input id="weather-query" maxlength="80" placeholder="Search for your city" autocomplete="off">
-            <button type="submit" class="primary">Search</button>
-          </form>
-          <p class="hint error-text" id="weather-error" hidden></p>
-          <ul class="ai-items" id="weather-results" hidden></ul>
-          <p class="hint">Weather by Open-Meteo. Only the city you pick is sent to it.</p>
-        </div>
         <div class="panel setting" id="calendar-settings">
           <div class="setting-head">
             <span class="setting-title">Calendars</span>
@@ -247,6 +273,7 @@
   <script src="/events.js"></script>
   <script src="/ai.js"></script>
   <script src="/weather.js"></script>
+  <script src="/focus.js"></script>
   <script src="/shell.js"></script>
   <script src="/app.js"></script>
 </body>

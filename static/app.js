@@ -191,50 +191,7 @@ function render() {
   renderAvatar();
   renderCalendarSettings();
   renderWeather();
-}
-
-const timer = { length: 25 * 60, left: 25 * 60, handle: null, unlogged: 0 };
-
-function renderTimer() {
-  const m = Math.floor(timer.left / 60);
-  const s = timer.left % 60;
-  $("timer").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  $("dial-progress").style.strokeDashoffset = DIAL_LENGTH * (timer.left / timer.length);
-  $("timer-toggle").textContent = timer.handle ? "Pause" : timer.left < timer.length ? "Resume" : "Start";
-  document.title = timer.handle ? `${$("timer").textContent} · Glass` : "Glass";
-}
-
-function logFocusMinute() {
-  const key = dayKey();
-  state.focus[key] = (state.focus[key] || 0) + 1;
-  commit();
-}
-
-function tick() {
-  timer.left -= 1;
-  timer.unlogged += 1;
-  if (timer.unlogged >= 60) {
-    timer.unlogged = 0;
-    logFocusMinute();
-  }
-  if (timer.left <= 0) {
-    stopTimer();
-    timer.left = timer.length;
-    timer.unlogged = 0;
-  }
-  renderTimer();
-}
-
-function stopTimer() {
-  clearInterval(timer.handle);
-  timer.handle = null;
-}
-
-function setLength(minutes) {
-  stopTimer();
-  timer.length = timer.left = minutes * 60;
-  timer.unlogged = 0;
-  renderTimer();
+  renderFocusTasks();
 }
 
 function bindEvents() {
@@ -270,22 +227,9 @@ function bindEvents() {
   $("avatar").addEventListener("click", askName);
   $("name-form").addEventListener("submit", saveName);
 
-  $("timer-toggle").addEventListener("click", () => {
-    if (timer.handle) stopTimer();
-    else timer.handle = setInterval(tick, 1000);
-    renderTimer();
-  });
-  $("timer-reset").addEventListener("click", () => setLength(timer.length / 60));
-
-  document.querySelectorAll(".presets button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".presets button").forEach((b) => b.classList.toggle("selected", b === btn));
-      setLength(Number(btn.dataset.min));
-    });
-  });
-
   bindShell();
   bindSections();
+  bindFocus();
 }
 
 bindEvents();

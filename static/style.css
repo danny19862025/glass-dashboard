@@ -238,11 +238,32 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .link:hover { background: none; color: var(--text); }
 
-#view-home, #view-settings, #view-ai { overflow-y: auto; padding-right: 2px; }
-#view-home::-webkit-scrollbar, #view-settings::-webkit-scrollbar, #view-ai::-webkit-scrollbar, .day-events::-webkit-scrollbar { width: 6px; }
-#view-home::-webkit-scrollbar-thumb, #view-settings::-webkit-scrollbar-thumb, #view-ai::-webkit-scrollbar-thumb,
+#view-home, #view-settings, #view-ai, #view-weather { overflow-y: auto; padding-right: 2px; }
+#view-home::-webkit-scrollbar, #view-settings::-webkit-scrollbar, #view-weather::-webkit-scrollbar, #view-ai::-webkit-scrollbar, .day-events::-webkit-scrollbar { width: 6px; }
+#view-home::-webkit-scrollbar-thumb, #view-settings::-webkit-scrollbar-thumb, #view-weather::-webkit-scrollbar-thumb, #view-ai::-webkit-scrollbar-thumb,
 .day-events::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 3px; }
-#view-home > *, #view-settings > .panel { flex: none; }
+#view-home > *, #view-settings > .panel, #view-weather > .panel { flex: none; }
+
+/* Focus mode */
+.rail-timer { display: none; }
+body.focus-mode .rail-timer { display: grid; }
+body.focus-mode .rail-btn[data-view]:not([data-view="focus"]):not([data-view="settings"]),
+body.focus-mode .divider { display: none; }
+.rail-ring { position: absolute; inset: 2px; width: 48px; height: 48px; transform: rotate(-90deg); }
+.rail-ring circle { fill: none; stroke-width: 3.5; }
+.rail-ring .track { stroke: rgba(255, 255, 255, 0.18); }
+.rail-ring .progress { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 125.66; transition: stroke-dashoffset 400ms linear; }
+#rail-timer-text { position: relative; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+body.on-break .rail-ring .progress, body.on-break .focus-ring .progress { stroke: #7fd1ae; }
+#view-focus { justify-content: center; gap: 14px; }
+#view-focus > .label { text-align: center; font-size: 13px; }
+.dial.focus-ring { width: 200px; height: 200px; align-self: center; }
+.dial.focus-ring span { font-size: 40px; }
+.focus-task { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
+.focus-task select { padding: 8px 10px; border-radius: 12px; font: inherit; color: var(--text);
+  background: rgba(4, 12, 26, 0.5); border: 1px solid var(--edge); }
+#view-focus .hint { text-align: center; }
+button:disabled { opacity: 0.5; cursor: default; }
 
 .switch-row { display: flex; align-items: center; gap: 12px; cursor: pointer; }
 .switch-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
