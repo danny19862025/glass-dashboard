@@ -15,7 +15,7 @@
   --accent-ink: #06223f;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --f-display: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
-  --f-text: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --f-text: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
   --max: 1200px;
   --gut: clamp(20px, 5vw, 64px);
   --edge: clamp(10px, 1.6vw, 20px);
