@@ -8,6 +8,7 @@ mod inbox;
 mod links;
 mod mail;
 mod media;
+mod package;
 mod protocol;
 mod secret;
 mod shape;
@@ -45,6 +46,7 @@ enum WidgetEvent {
     Startup(bool),
     NotificationSettings,
     NotificationAccess,
+    InboxAllow,
     Media(media::Command),
     Orient(Orientation),
 }
@@ -62,6 +64,7 @@ impl WidgetEvent {
             "startup:off" => Some(Self::Startup(false)),
             "settings:notifications" => Some(Self::NotificationSettings),
             "settings:notification-access" => Some(Self::NotificationAccess),
+            "inbox:allow" => Some(Self::InboxAllow),
             "layout:vertical" => Some(Self::Orient(Orientation::Vertical)),
             "layout:horizontal" => Some(Self::Orient(Orientation::Horizontal)),
             other if other.starts_with("tint:") => {
@@ -82,26 +85,6 @@ impl WidgetEvent {
             }
         }
     }
-}
-
-/// The data file: `--data <path>` (what the sign-in entry passes), then the
-/// `GLASS_DATA` variable, then `dashboard.json` next to the app.
-fn data_path() -> std::io::Result<PathBuf> {
-    let mut args = std::env::args_os().skip(1);
-    while let Some(arg) = args.next() {
-        if arg == "--data" {
-            let path = args.next().ok_or_else(|| {
-                std::io::Error::new(std::io::ErrorKind::InvalidInput, "--data needs a file path after it")
-            })?;
-            return std::path::absolute(path);
-        }
-    }
-    if let Some(p) = std::env::var_os("GLASS_DATA") {
-        return std::path::absolute(p);
-    }
-    let exe = std::env::current_exe()?;
-    let dir = exe.parent().map(PathBuf::from).unwrap_or_default();
-    Ok(dir.join("dashboard.json"))
 }
 
 /// Turns the sidebar into a bar or back, keeping it where it was (moved just
@@ -178,7 +161,7 @@ fn tell_page(webview: &wry::WebView, layout: &Layout) {
 }
 
 fn main() -> wry::Result<()> {
-    let data_file = data_path();
+    let data_file = package::data_path();
     let placement_file = data_file
         .as_ref()
         .map(|p| Placement::path_for(p))
@@ -201,6 +184,8 @@ fn main() -> wry::Result<()> {
         (store, background)
     });
 
+    // The notification prompt must come from the window's thread, which runs the event loop.
+    let inbox = app.as_ref().ok().map(|(_, background)| Arc::clone(&background.inbox));
     let event_loop = EventLoopBuilder::<WidgetEvent>::with_user_event().build();
     let builder = WindowBuilder::new();
     // tao's frameless "shadow" mode keeps an invisible resize border inside the
@@ -248,7 +233,13 @@ fn main() -> wry::Result<()> {
         None => eprintln!("unknown widget message {:?}", request.body()),
     };
 
-    let webview = WebViewBuilder::new()
+    // The packaged build cannot write next to its exe, where the web view keeps its cache by default.
+    let mut web_context = package::web_view_dir().map(|dir| wry::WebContext::new(Some(dir)));
+    let builder = match web_context.as_mut() {
+        Some(context) => WebViewBuilder::new_with_web_context(context),
+        None => WebViewBuilder::new(),
+    };
+    let webview = builder
         .with_custom_protocol(String::from("app"), protocol)
         .with_ipc_handler(ipc)
         .with_initialization_script(format!(
@@ -314,6 +305,10 @@ fn main() -> wry::Result<()> {
             // Windows has no supported switch for Do not disturb; open the page that has it.
             Event::UserEvent(WidgetEvent::NotificationSettings) => shell_open("ms-settings:notifications"),
             Event::UserEvent(WidgetEvent::NotificationAccess) => shell_open("ms-settings:privacy-notifications"),
+            Event::UserEvent(WidgetEvent::InboxAllow) => match &inbox {
+                Some(inbox) => inbox.request_access(),
+                None => eprintln!("recent messages are unavailable because the data file could not be opened"),
+            },
             Event::UserEvent(WidgetEvent::Media(command)) => player.send(command),
             Event::WindowEvent { event: WindowEvent::Moved(pos), .. } => {
                 placement.remember(layout.rail_position(&window, pos));

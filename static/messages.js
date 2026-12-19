@@ -64,6 +64,15 @@ function renderInbox() {
       }),
     ));
   }
+  if (inbox.status === "ask") {
+    return list.replaceChildren(messageRow(
+      "Windows asks before an app reads notifications. Allow it once and your recent messages show up here.",
+      inboxButton("Allow", () => {
+        sendShell("inbox:allow");
+        pollInbox(2000);
+      }),
+    ));
+  }
   if (inbox.status === "denied") {
     return list.replaceChildren(messageRow(
       "Windows is not letting Glass read notifications. Turn on notification access for apps, then come back.",
@@ -88,7 +97,8 @@ async function loadInbox() {
     console.error("could not read recent messages", err);
   }
   renderInbox();
-  if (state.read_notifications) pollInbox(inbox.status === "ok" || inbox.status === "error" ? INBOX_POLL_MS : 1500);
+  const settled = ["ok", "error", "ask", "denied"].includes(inbox.status);
+  if (state.read_notifications) pollInbox(settled ? INBOX_POLL_MS : 1500);
 }
 
 function pollInbox(delay) {

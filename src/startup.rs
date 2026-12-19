@@ -1,6 +1,7 @@
-//! "Open when I sign in": an entry under the current user's Run key, which
-//! Windows starts at sign-in. The entry names this copy of the app and the data
-//! file in use, so the widget comes back with the same tasks and settings.
+//! "Open when I sign in". The plain download uses an entry under the current
+//! user's Run key, naming this copy of the app and its data file. The Store
+//! build can't: Windows keeps a packaged app's registry writes to itself, so it
+//! uses the startup task declared in its package manifest instead.
 
 use std::io;
 use std::path::Path;
@@ -13,6 +14,12 @@ pub fn command(exe: &Path, data: &Path) -> String {
 }
 
 pub fn is_on() -> bool {
+    if crate::package::is_packaged() {
+        return task::is_on().unwrap_or_else(|e| {
+            eprintln!("could not read the startup task: {e}");
+            false
+        });
+    }
     match registry::read() {
         Ok(entry) => entry.is_some(),
         Err(e) => {
@@ -23,6 +30,9 @@ pub fn is_on() -> bool {
 }
 
 pub fn set(on: bool, data: &Path) -> io::Result<()> {
+    if crate::package::is_packaged() {
+        return task::set(on);
+    }
     if on {
         registry::write(&command(&std::env::current_exe()?, data))
     } else {
@@ -35,6 +45,9 @@ pub fn set(on: bool, data: &Path) -> io::Result<()> {
 /// different data file belongs to another copy (one started with its own
 /// `--data`) and is left alone.
 pub fn keep_current(data: &Path) {
+    if crate::package::is_packaged() {
+        return;
+    }
     let current = std::env::current_exe().map(|exe| command(&exe, data));
     if let (Ok(Some(entry)), Ok(current)) = (registry::read(), current) {
         if needs_update(&entry, &current, data) {
@@ -49,6 +62,73 @@ pub fn keep_current(data: &Path) {
 fn needs_update(entry: &str, current: &str, data: &Path) -> bool {
     let same_data = entry.to_lowercase().ends_with(&format!(" --data \"{}\"", data.display()).to_lowercase());
     same_data && entry != current
+}
+
+/// The packaged build's startup task. WinRT calls run on a short-lived thread
+/// of their own, so the window's thread never blocks waiting on them.
+#[cfg(windows)]
+mod task {
+    use std::io;
+
+    use windows::core::HSTRING;
+    use windows::ApplicationModel::{StartupTask, StartupTaskState as State};
+
+    /// Must match `TaskId` in packaging/AppxManifest.xml.
+    const TASK_ID: &str = "GlassStartup";
+
+    fn on_worker<T: Send + 'static>(job: impl FnOnce() -> windows::core::Result<T> + Send + 'static) -> io::Result<T> {
+        let worker = std::thread::spawn(move || {
+            crate::media::enter_mta();
+            job()
+        });
+        worker
+            .join()
+            .map_err(|_| io::Error::other("the startup task check stopped unexpectedly"))?
+            .map_err(|e| io::Error::other(e.message()))
+    }
+
+    fn state() -> io::Result<State> {
+        on_worker(|| StartupTask::GetAsync(&HSTRING::from(TASK_ID))?.join()?.State())
+    }
+
+    pub fn is_on() -> io::Result<bool> {
+        Ok(matches!(state()?, State::Enabled | State::EnabledByPolicy))
+    }
+
+    pub fn set(on: bool) -> io::Result<()> {
+        let result = on_worker(move || {
+            let task = StartupTask::GetAsync(&HSTRING::from(TASK_ID))?.join()?;
+            if on {
+                task.RequestEnableAsync()?.join()
+            } else {
+                task.Disable()?;
+                task.State()
+            }
+        })?;
+        match result {
+            State::Enabled | State::EnabledByPolicy if on => Ok(()),
+            State::Disabled | State::DisabledByUser if !on => Ok(()),
+            State::DisabledByUser => Err(io::Error::other(
+                "Windows has Glass turned off as a startup app. Turn it on in Task Manager > Startup apps, or in Settings > Apps > Startup.",
+            )),
+            State::DisabledByPolicy => Err(io::Error::other("your organisation's policy doesn't allow startup apps")),
+            State::EnabledByPolicy => Err(io::Error::other("your organisation's policy keeps Glass starting at sign-in")),
+            _ => Err(io::Error::other("Windows didn't change whether Glass starts at sign-in")),
+        }
+    }
+}
+
+#[cfg(not(windows))]
+mod task {
+    use std::io;
+
+    pub fn is_on() -> io::Result<bool> {
+        Ok(false)
+    }
+
+    pub fn set(_on: bool) -> io::Result<()> {
+        Err(io::Error::other("startup tasks need Windows"))
+    }
 }
 
 #[cfg(windows)]

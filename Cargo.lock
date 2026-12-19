@@ -892,7 +892,7 @@ dependencies = [
 
 [[package]]
 name = "glass-dashboard"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "chrono",
  "chrono-tz",
@@ -906,6 +906,7 @@ dependencies = [
  "tao",
  "ureq",
  "windows",
+ "windows-future",
  "windows-sys 0.101.0",
  "winresource",
  "wry",

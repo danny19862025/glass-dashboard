@@ -61,6 +61,8 @@ pub fn pick(mut raw: Vec<Raw>) -> Vec<Message> {
 }
 
 pub enum ReadError {
+    /// Windows hasn't asked the user yet; only the window's thread can ask.
+    NotAsked,
     /// The user has not allowed this app to read notifications.
     Denied,
     Failed(String),
@@ -72,6 +74,7 @@ enum Status {
     Off,
     Loading,
     Ok,
+    Ask,
     Denied,
     Error,
 }
@@ -118,6 +121,7 @@ impl Inbox {
         let mut view = self.lock();
         *view = match result {
             Ok(raw) => View { status: Status::Ok, message: None, messages: pick(raw) },
+            Err(ReadError::NotAsked) => View { status: Status::Ask, message: None, messages: Vec::new() },
             Err(ReadError::Denied) => View { status: Status::Denied, message: None, messages: Vec::new() },
             Err(ReadError::Failed(e)) => View {
                 status: Status::Error,
@@ -129,6 +133,16 @@ impl Inbox {
 
     fn lock(&self) -> MutexGuard<'_, View> {
         self.view.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
+
+impl Inbox {
+    /// Shows Windows' "let Glass read notifications" prompt. Call it on the
+    /// window's thread; the list refreshes once the user has answered.
+    pub fn request_access(self: &Arc<Self>) {
+        if let Err(e) = platform::request_access(Arc::clone(self)) {
+            eprintln!("could not ask for notification access: {e}");
+        }
     }
 }
 
@@ -152,7 +166,19 @@ mod platform {
     use windows::UI::Notifications::Management::{UserNotificationListener, UserNotificationListenerAccessStatus as Access};
     use windows::UI::Notifications::{NotificationKinds, UserNotification};
 
-    use super::{Raw, ReadError};
+    use std::sync::Arc;
+
+    use windows_future::AsyncOperationCompletedHandler;
+
+    use super::{Inbox, Raw, ReadError};
+
+    pub fn request_access(inbox: Arc<Inbox>) -> windows::core::Result<()> {
+        let ask = UserNotificationListener::Current()?.RequestAccessAsync()?;
+        ask.SetCompleted(&AsyncOperationCompletedHandler::new(move |_, _| {
+            inbox.refresh_soon();
+            Ok(())
+        }))
+    }
 
     /// Windows counts time in 100 ns steps from 1601; the page wants Unix milliseconds.
     const EPOCH_GAP_MS: i64 = 11_644_473_600_000;
@@ -160,9 +186,9 @@ mod platform {
     pub fn read() -> Result<Vec<Raw>, ReadError> {
         let failed = |e: windows::core::Error| ReadError::Failed(e.message());
         let listener = UserNotificationListener::Current().map_err(failed)?;
-        let mut access = listener.GetAccessStatus().map_err(failed)?;
+        let access = listener.GetAccessStatus().map_err(failed)?;
         if access == Access::Unspecified {
-            access = listener.RequestAccessAsync().and_then(|op| op.join()).map_err(failed)?;
+            return Err(ReadError::NotAsked);
         }
         if access != Access::Allowed {
             return Err(ReadError::Denied);
@@ -183,10 +209,16 @@ mod platform {
 
 #[cfg(not(windows))]
 mod platform {
-    use super::{Raw, ReadError};
+    use std::sync::Arc;
+
+    use super::{Inbox, Raw, ReadError};
 
     pub fn read() -> Result<Vec<Raw>, ReadError> {
         Err(ReadError::Failed(String::from("recent messages need Windows")))
+    }
+
+    pub fn request_access(_inbox: Arc<Inbox>) -> Result<(), String> {
+        Err(String::from("recent messages need Windows"))
     }
 }
 
@@ -217,7 +249,7 @@ mod tests {
         crate::media::enter_mta();
         let raw = match super::platform::read() {
             Ok(raw) => raw,
-            Err(super::ReadError::Denied) => panic!("notification access is turned off"),
+            Err(super::ReadError::Denied | super::ReadError::NotAsked) => panic!("notification access is not allowed"),
             Err(super::ReadError::Failed(e)) => panic!("{e}"),
         };
         let total = raw.len();
