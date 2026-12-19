@@ -204,8 +204,10 @@ fn main() -> wry::Result<()> {
     // window, which would push the sidebar off-centre within its pill shape.
     #[cfg(windows)]
     let builder = {
-        use tao::platform::windows::WindowBuilderExtWindows;
-        builder.with_undecorated_shadow(false)
+        use tao::platform::windows::{IconExtWindows, WindowBuilderExtWindows};
+        // Resource 1 is the icon build.rs embeds in the exe.
+        let icon = tao::window::Icon::from_resource(1, None).map_err(|e| eprintln!("could not load the app icon: {e}")).ok();
+        builder.with_undecorated_shadow(false).with_window_icon(icon)
     };
     let mut layout = Layout { orientation: placement.orientation, ..Layout::default() };
     let (width, height) = layout.size();
