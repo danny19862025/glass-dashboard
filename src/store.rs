@@ -76,6 +76,8 @@ pub struct Dashboard {
     /// Whether the AI section may list recent chats from the browser history.
     pub read_history: bool,
     pub weather: Option<WeatherPlace>,
+    /// More cities shown under the main one, as current weather only.
+    pub weather_cities: Vec<WeatherPlace>,
     /// `"c"` or `"f"`.
     pub weather_unit: String,
     pub contacts: Vec<Contact>,
@@ -83,6 +85,7 @@ pub struct Dashboard {
 
 pub const MAX_PINS: usize = 20;
 pub const MAX_CONTACTS: usize = 30;
+pub const MAX_CITIES: usize = 5;
 
 pub const MAX_CALENDARS: usize = 10;
 const MAX_URL_LEN: usize = 2048;
@@ -120,6 +123,10 @@ impl Dashboard {
         if !matches!(self.weather_unit.as_str(), "c" | "f") {
             return Err(String::from("weather unit must be c or f"));
         }
+        if self.weather_cities.len() > MAX_CITIES {
+            return Err(format!("at most {MAX_CITIES} more cities can be added"));
+        }
+        self.weather_cities.iter().try_for_each(WeatherPlace::validate)?;
         self.weather.as_ref().map_or(Ok(()), WeatherPlace::validate)
     }
 }
@@ -221,6 +228,7 @@ impl Default for Dashboard {
             ai_pins: Vec::new(),
             read_history: false,
             weather: None,
+            weather_cities: Vec::new(),
             weather_unit: String::from("c"),
             contacts: Vec::new(),
         }

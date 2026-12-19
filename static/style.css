@@ -369,7 +369,10 @@ button:disabled { opacity: 0.5; cursor: default; }
   background: rgba(255, 255, 255, 0.18); color: var(--text); }
 .link-logo .icon { width: 22px; height: 22px; }
 .brand-logo { width: 22px; height: 22px; fill: currentColor; }
-.link-logo.coffee { background: #ffdd00; color: #0d0c22; }
+.msg-apps { grid-template-columns: repeat(4, 1fr); }
+.city-icon { width: 30px; height: 30px; flex: none; display: grid; place-items: center; }
+.city-icon .icon { width: 24px; height: 24px; }
+.city-temp { font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; padding-right: 4px; }
 
 .save-state { margin: 0; font-size: 11px; color: var(--muted); text-align: right; }
 .save-state.error { color: #ffb4a8; }

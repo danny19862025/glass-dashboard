@@ -245,6 +245,10 @@ mod tests {
         assert_eq!(put(&place(95.0)), StatusCode::BAD_REQUEST);
         assert_eq!(put(r#"{"weather_unit":"kelvin"}"#), StatusCode::BAD_REQUEST);
         assert_eq!(put(&place(51.5)), StatusCode::NO_CONTENT);
+        let six = [r#"{"name":"Perth","region":"","latitude":-31.9,"longitude":115.8}"#; 6].join(",");
+        assert_eq!(put(&format!(r#"{{"weather_cities":[{six}]}}"#)), StatusCode::BAD_REQUEST);
+        assert_eq!(put(r#"{"weather_cities":[{"name":"Perth","region":"","latitude":-31.9,"longitude":115.8}]}"#), StatusCode::NO_CONTENT);
+        assert_eq!(put(&place(51.5)), StatusCode::NO_CONTENT);
         assert_eq!(store.snapshot().weather.map(|w| w.name).as_deref(), Some("London"));
 
         let contact = |phone: &str| format!(r#"{{"contacts":[{{"id":"c1","name":"Sam","phone":"{phone}"}}]}}"#);

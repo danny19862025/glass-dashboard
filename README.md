@@ -42,9 +42,12 @@ cargo run --release
   settings, since Windows has no supported way for apps to switch it.
 - **Weather** (its own sidebar button) uses [Open-Meteo](https://open-meteo.com/), which needs no
   account or key. Search for your city; only that city's position is sent. The
-  header shows the current weather, and Home shows a 5-day forecast.
-- **Messages** (the paper-plane button) opens WhatsApp (the desktop app if it's
-  installed, WhatsApp Web otherwise), Phone Link or Google Messages. Save
+  header shows the current weather, with a 5-day forecast in the section. Search
+  again to add up to 5 more cities, listed with their current weather; click one
+  to make it the main city.
+- **Messages** (the paper-plane button) opens WhatsApp or Telegram (the desktop
+  app if it's installed, the web version otherwise), Phone Link or Google
+  Messages. Each saved contact also has a Telegram button. Save
   contacts with their country code, then type a quick message: it opens in
   WhatsApp, ready for you to press send. WhatsApp and the others don't let other
   apps read your chats, so the widget never shows or reads them. Contacts are

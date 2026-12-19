@@ -67,6 +67,7 @@ impl WidgetEvent {
             }
             other if other.starts_with("page:") => links::page(&other["page:".len()..]).map(Self::OpenLink),
             other if other.starts_with("wa:") => links::whatsapp_message(&other["wa:".len()..]).map(Self::OpenLink),
+            other if other.starts_with("tg:") => links::telegram_chat(&other["tg:".len()..]).map(Self::OpenLink),
             other => {
                 let service = other.strip_prefix("ai:")?;
                 links::AI_PAGES.iter().find(|(name, _)| *name == service).map(|(_, url)| Self::OpenLink(url.to_string()))

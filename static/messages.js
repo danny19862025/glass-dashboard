@@ -1,8 +1,8 @@
 "use strict";
 
-// Messages section: open WhatsApp, Phone Link or Google Messages, and start a
-// WhatsApp chat with a saved contact, draft typed in. WhatsApp does not let
-// other apps read chats, so nothing is read back; the user sends from WhatsApp.
+// Messages section: open WhatsApp, Telegram, Phone Link or Google Messages, and
+// start a chat with a saved contact (WhatsApp with a draft typed in). These apps
+// do not let other apps read chats, so nothing is read back; the user sends there.
 
 const MAX_CONTACTS = 30;
 const MAX_DRAFT = 2000;
@@ -27,11 +27,14 @@ function contactRow(contact) {
   const strong = document.createElement("strong");
   strong.textContent = contact.name;
   const small = document.createElement("span");
-  small.textContent = `+${contact.phone}`;
+  small.textContent = `+${contact.phone} · click for WhatsApp`;
   text.append(strong, small);
   open.append(mono, text);
   open.addEventListener("click", () => sendShell(`wa:${contact.phone}`));
-  li.append(open, actionButton(`Remove ${contact.name}`, "M6 6l12 12M18 6 6 18", () => {
+  const telegram = actionButton(`Open ${contact.name} in Telegram`, "M20.5 3.5 3.5 10.5l6.5 3 3 6.5zM20.5 3.5l-10.5 10", () => {
+    sendShell(`tg:${contact.phone}`);
+  });
+  li.append(open, telegram, actionButton(`Remove ${contact.name}`, "M6 6l12 12M18 6 6 18", () => {
     state.contacts = state.contacts.filter((c) => c.id !== contact.id);
     commit();
   }));

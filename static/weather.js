@@ -1,12 +1,14 @@
 "use strict";
 
 // Weather from Open-Meteo (free, no account or key). The page asks it
-// directly: the user picks a city by search, and only that city's position is
-// sent. Shown in the header on every section and as a forecast on Home.
+// directly: the user picks cities by search, and only their positions are
+// sent. The main city shows in the header and with a forecast; other cities
+// show current weather in a list, and clicking one makes it the main city.
 
 const WEATHER_REFRESH_MS = 30 * 60 * 1000;
 const WEATHER_RETRY_MS = 5 * 60 * 1000;
 const SVG_NS = "http://www.w3.org/2000/svg";
+const MAX_CITIES = 5;
 
 // WMO weather codes, as Open-Meteo reports them.
 const CONDITIONS = [
@@ -36,6 +38,7 @@ const WEATHER_ICONS = {
 // attemptedFor: the place and unit last asked for, so each change fetches once
 // and failures are retried by the timer rather than on every redraw.
 const weather = { data: null, error: "", loadedFor: null, attemptedFor: null };
+const cities = { data: [], error: "", loadedFor: null, attemptedFor: null };
 let weatherTimer = null;
 
 function condition(code) {
@@ -88,7 +91,93 @@ async function loadWeather() {
     weather.error = "Weather is unavailable right now. It will try again in a few minutes.";
   }
   renderWeather();
-  weatherTimer = setTimeout(loadWeather, weather.error ? WEATHER_RETRY_MS : WEATHER_REFRESH_MS);
+  weatherTimer = setTimeout(() => {
+    loadWeather();
+    loadCities();
+  }, weather.error ? WEATHER_RETRY_MS : WEATHER_REFRESH_MS);
+}
+
+function citiesKey() {
+  const list = state.weather_cities || [];
+  return list.length ? `${list.map((p) => `${p.latitude},${p.longitude}`).join(";")}|${state.weather_unit}` : null;
+}
+
+// One request for every extra city: Open-Meteo takes comma-separated positions
+// and answers with one result per position, in the same order.
+async function loadCities() {
+  const key = citiesKey();
+  cities.attemptedFor = key;
+  if (!key) {
+    Object.assign(cities, { data: [], error: "", loadedFor: null });
+    return renderCities();
+  }
+  const list = state.weather_cities;
+  const params = new URLSearchParams({
+    latitude: list.map((p) => p.latitude).join(","),
+    longitude: list.map((p) => p.longitude).join(","),
+    current: "temperature_2m,weather_code,is_day",
+    daily: "temperature_2m_max,temperature_2m_min",
+    timezone: "auto",
+    forecast_days: "1",
+    temperature_unit: state.weather_unit === "f" ? "fahrenheit" : "celsius",
+  });
+  try {
+    const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const body = await res.json();
+    if (key === citiesKey()) Object.assign(cities, { data: Array.isArray(body) ? body : [body], error: "", loadedFor: key });
+  } catch (err) {
+    console.error("could not load weather for other cities", err);
+    cities.error = "Weather for these cities is unavailable right now.";
+  }
+  renderCities();
+}
+
+function cityRow(place, data, index) {
+  const li = document.createElement("li");
+  li.className = "ai-row";
+  const open = document.createElement("button");
+  open.type = "button";
+  open.className = "ai-item";
+  open.title = `Make ${place.name} the main city`;
+  const icon = document.createElement("span");
+  icon.className = "city-icon";
+  const text = document.createElement("span");
+  text.className = "ai-text";
+  const name = document.createElement("strong");
+  name.textContent = place.name;
+  const detail = document.createElement("span");
+  const now = document.createElement("strong");
+  now.className = "city-temp";
+  if (data) {
+    const sky = condition(data.current.weather_code);
+    icon.append(weatherIcon(sky.icon === "sun" && !data.current.is_day ? "moon" : sky.icon));
+    detail.textContent = `${sky.text} · ${temp(data.daily.temperature_2m_max[0])} / ${temp(data.daily.temperature_2m_min[0])}`;
+    now.textContent = temp(data.current.temperature_2m);
+  } else {
+    detail.textContent = cities.error || "Loading…";
+  }
+  text.append(name, detail);
+  open.append(icon, text, now);
+  open.addEventListener("click", () => {
+    const rest = [...state.weather_cities];
+    rest[index] = state.weather;
+    state.weather = place;
+    state.weather_cities = rest;
+    commit();
+  });
+  li.append(open, actionButton(`Remove ${place.name}`, "M6 6l12 12M18 6 6 18", () => {
+    state.weather_cities = state.weather_cities.filter((_, i) => i !== index);
+    commit();
+  }));
+  return li;
+}
+
+function renderCities() {
+  const list = state.weather_cities || [];
+  const data = cities.loadedFor === citiesKey() ? cities.data : [];
+  $("weather-cities").replaceChildren(...list.map((place, i) => cityRow(place, data[i], i)));
+  $("weather-cities-section").hidden = !list.length;
 }
 
 function temp(value) {
@@ -172,7 +261,25 @@ function renderWeather() {
   document.querySelectorAll("#weather-unit button").forEach((b) => {
     b.setAttribute("aria-pressed", String(b.dataset.unit === state.weather_unit));
   });
+  $("weather-query").placeholder = state.weather ? "Add another city" : "Search for your city";
+  renderCities();
   if (weatherKey() !== weather.attemptedFor) loadWeather();
+  if (citiesKey() !== cities.attemptedFor) loadCities();
+}
+
+function samePlace(a, b) {
+  return a && b && a.latitude === b.latitude && a.longitude === b.longitude;
+}
+
+// The first city picked becomes the main one; later picks join the list.
+function pickPlace(place) {
+  const list = state.weather_cities || [];
+  if (!state.weather) state.weather = place;
+  else if (samePlace(state.weather, place) || list.some((p) => samePlace(p, place))) return "That city is already added.";
+  else if (list.length >= MAX_CITIES) return `You can add up to ${MAX_CITIES} more cities.`;
+  else state.weather_cities = [...list, place];
+  commit();
+  return "";
 }
 
 function openWeatherSettings() {
@@ -197,16 +304,17 @@ function placeButton(result) {
   small.textContent = region;
   btn.append(name, small);
   btn.addEventListener("click", () => {
-    state.weather = {
+    const problem = pickPlace({
       name: String(result.name).slice(0, 100),
       region: region.slice(0, 120),
       latitude: result.latitude,
       longitude: result.longitude,
-    };
+    });
+    showWeatherError(problem);
+    if (problem) return;
     $("weather-results").replaceChildren();
     $("weather-results").hidden = true;
     $("weather-query").value = "";
-    commit();
   });
   li.append(btn);
   return li;
@@ -236,8 +344,11 @@ async function searchPlaces(e) {
 
 function bindWeather() {
   $("weather-form").addEventListener("submit", searchPlaces);
+  // Removing the main city promotes the next one, so the header keeps a city.
   $("weather-remove").addEventListener("click", () => {
-    state.weather = null;
+    const [next, ...rest] = state.weather_cities || [];
+    state.weather = next || null;
+    state.weather_cities = rest;
     commit();
   });
   document.querySelectorAll("#weather-unit button").forEach((b) => {

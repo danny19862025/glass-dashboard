@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const DIAL_LENGTH = 326.73;
 const SAVE_DELAY_MS = 400;
 
-let state = { name: "there", tasks: [], notes: [], focus: {}, ai_opened: {}, avatar_image: null, avatar_color: "#8cc4ff", calendars: [], ai_pins: [], read_history: false, weather: null, weather_unit: "c", contacts: [] };
+let state = { name: "there", tasks: [], notes: [], focus: {}, ai_opened: {}, avatar_image: null, avatar_color: "#8cc4ff", calendars: [], ai_pins: [], read_history: false, weather: null, weather_cities: [], weather_unit: "c", contacts: [] };
 let saveTimer = null;
 let loaded = false;
 

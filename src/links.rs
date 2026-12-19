@@ -12,15 +12,17 @@ const PAGES: [(&str, &str); 4] = [
     ("phonelink", "ms-phone:"),
     ("googlemessages", "https://messages.google.com/web/conversations"),
     ("github", "https://github.com/danny19862025/glass-dashboard"),
-    ("coffee", "https://buymeacoffee.com/danny19862025"),
+    ("coffee", "https://buymeacoffee.com/danny1986"),
 ];
 
 /// Longest draft passed to WhatsApp; it keeps the link well under URL limits.
 pub const MAX_DRAFT_CHARS: usize = 2000;
 
 pub fn page(name: &str) -> Option<String> {
-    if name == "whatsapp" {
-        return Some(whatsapp_url(None, "", has_whatsapp_app()));
+    match name {
+        "whatsapp" => return Some(whatsapp_url(None, "", has_handler("whatsapp"))),
+        "telegram" => return Some(telegram_url(None, has_handler("tg"))),
+        _ => {}
     }
     PAGES.iter().find(|(n, _)| *n == name).map(|(_, url)| url.to_string())
 }
@@ -37,7 +39,23 @@ pub fn whatsapp_message(body: &str) -> Option<String> {
     if !is_phone(phone) || draft.chars().count() > MAX_DRAFT_CHARS {
         return None;
     }
-    Some(whatsapp_url(Some(phone), draft, has_whatsapp_app()))
+    Some(whatsapp_url(Some(phone), draft, has_handler("whatsapp")))
+}
+
+/// Opens the Telegram chat with the person who has this number, if they
+/// share it on Telegram. Telegram links cannot carry a draft for a number.
+pub fn telegram_chat(phone: &str) -> Option<String> {
+    is_phone(phone).then(|| telegram_url(Some(phone), has_handler("tg")))
+}
+
+/// The desktop app when it is installed, Telegram Web otherwise.
+fn telegram_url(phone: Option<&str>, app: bool) -> String {
+    match (phone, app) {
+        (None, true) => String::from("tg://"),
+        (None, false) => String::from("https://web.telegram.org/"),
+        (Some(p), true) => format!("tg://resolve?phone={p}"),
+        (Some(p), false) => format!("https://t.me/+{p}"),
+    }
 }
 
 /// The desktop app when it is installed, WhatsApp Web otherwise.
@@ -66,13 +84,14 @@ fn encode(text: &str) -> String {
     out
 }
 
+/// Whether an app has registered itself for `scheme:` links.
 #[cfg(windows)]
-fn has_whatsapp_app() -> bool {
+fn has_handler(scheme: &str) -> bool {
     use windows_sys::Win32::Foundation::ERROR_SUCCESS;
     use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CLASSES_ROOT, RRF_RT_REG_SZ};
 
     let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
-    let (key, value) = (wide("whatsapp"), wide("URL Protocol"));
+    let (key, value) = (wide(scheme), wide("URL Protocol"));
     // SAFETY: both names are NUL-terminated; no data is read back, only whether the value exists.
     let status = unsafe {
         RegGetValueW(HKEY_CLASSES_ROOT, key.as_ptr(), value.as_ptr(), RRF_RT_REG_SZ, std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut())
@@ -81,13 +100,13 @@ fn has_whatsapp_app() -> bool {
 }
 
 #[cfg(not(windows))]
-fn has_whatsapp_app() -> bool {
+fn has_handler(_scheme: &str) -> bool {
     false
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{is_phone, page, whatsapp_message, whatsapp_url};
+    use super::{is_phone, page, telegram_chat, telegram_url, whatsapp_message, whatsapp_url};
 
     #[test]
     fn drafts_are_encoded_into_the_link() {
@@ -97,6 +116,14 @@ mod tests {
         assert_eq!(app, "whatsapp://send?phone=61400111222&text=caf%C3%A9");
         assert_eq!(whatsapp_url(Some("447700900123"), "", false), "https://wa.me/447700900123");
         assert_eq!(whatsapp_url(None, "", false), "https://web.whatsapp.com/");
+    }
+
+    #[test]
+    fn telegram_chats_open_by_number() {
+        assert_eq!(telegram_url(Some("61400111222"), true), "tg://resolve?phone=61400111222");
+        assert_eq!(telegram_url(Some("61400111222"), false), "https://t.me/+61400111222");
+        assert!(telegram_chat("0400111222").is_none());
+        assert!(telegram_chat("61400111222&domain=x").is_none());
     }
 
     #[test]
@@ -113,8 +140,9 @@ mod tests {
 
     #[test]
     fn only_listed_pages_open() {
-        assert_eq!(page("coffee").as_deref(), Some("https://buymeacoffee.com/danny19862025"));
+        assert_eq!(page("coffee").as_deref(), Some("https://buymeacoffee.com/danny1986"));
         assert!(page("whatsapp").is_some());
+        assert!(page("telegram").is_some());
         assert!(page("https://example.com").is_none());
         assert!(page("").is_none());
     }
