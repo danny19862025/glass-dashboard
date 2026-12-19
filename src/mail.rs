@@ -61,7 +61,7 @@ pub fn read_latest(account: &MailAccount, password: &str) -> Result<Vec<Email>, 
     let mut client = imap::Client::new(open(account)?);
     client.read_greeting().map_err(|e| format!("The mail server did not answer: {e}"))?;
     let mut session = client.login(&account.address, password).map_err(|(e, _)| match e {
-        imap::Error::No(reason) | imap::Error::Bad(reason) => refusal(&reason, password),
+        imap::Error::No(reason) | imap::Error::Bad(reason) => refusal(account, &reason, password),
         other => format!("Could not sign in: {other}"),
     })?;
     let read = |session: &mut imap::Session<_>| -> imap::error::Result<Vec<Email>> {
@@ -88,7 +88,7 @@ pub fn read_latest(account: &MailAccount, password: &str) -> Result<Vec<Email>, 
 /// Explains a refused sign-in using the server's own words, which say whether
 /// the password, the account or a setting is the problem. The password is
 /// scrubbed from them in case a server ever repeats it.
-pub fn refusal(reason: &str, password: &str) -> String {
+pub fn refusal(account: &MailAccount, reason: &str, password: &str) -> String {
     let mut said = reason.trim().to_string();
     if !password.is_empty() {
         said = said.replace(password, "(password)");
@@ -98,13 +98,16 @@ pub fn refusal(reason: &str, password: &str) -> String {
         "This account needs an app password, not your normal password."
     } else if lower.contains("web browser") || lower.contains("webalert") {
         "Sign in to this mail account in a web browser once, then try again."
+    } else if lower.contains("invalid credentials") {
+        "Make sure the app password was created in this same account (check which account is selected on the app passwords page), or create a new one."
     } else {
         "Check the address, the provider and the app password."
     };
+    let who = format!("{} at {}", account.address, account.host);
     if said.is_empty() {
-        format!("Sign-in was refused. {hint}")
+        format!("Sign-in as {who} was refused. {hint}")
     } else {
-        format!("Sign-in was refused: {said}. {hint}")
+        format!("Sign-in as {who} was refused: {said}. {hint}")
     }
 }
 
@@ -289,11 +292,13 @@ mod tests {
         assert_eq!(super::clean_password(" abcd efgh\tijkl mnop\r\n"), "abcdefghijklmnop");
         assert_eq!(super::clean_password("ab12-cd34-ef56-gh78"), "ab12-cd34-ef56-gh78");
 
-        let bad = super::refusal("[AUTHENTICATIONFAILED] Invalid credentials (Failure)", "pw123");
+        let account = request("gmail", "me@gmail.com", "", "pw").account().expect("valid");
+        let bad = super::refusal(&account, "[AUTHENTICATIONFAILED] Invalid credentials (Failure)", "pw123");
+        assert!(bad.starts_with("Sign-in as me@gmail.com at imap.gmail.com was refused"), "{bad}");
         assert!(bad.contains("Invalid credentials"), "{bad}");
-        let gmail = super::refusal("[ALERT] Application-specific password required: https://support.google.com/accounts/answer/185833 (Failure)", "pw");
+        let gmail = super::refusal(&account, "[ALERT] Application-specific password required: https://support.google.com/accounts/answer/185833 (Failure)", "pw");
         assert!(gmail.contains("needs an app password"), "{gmail}");
-        let echoed = super::refusal("LOGIN failed for secret-pw", "secret-pw");
+        let echoed = super::refusal(&account, "LOGIN failed for secret-pw", "secret-pw");
         assert!(!echoed.contains("secret-pw"), "{echoed}");
     }
 
