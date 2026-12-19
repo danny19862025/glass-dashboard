@@ -187,6 +187,8 @@ what Windows shows as a notification.
 
 ### Mail
 
+<img src="docs/screenshots/mail.jpg" alt="Mail section with provider choice, address and app password" align="right" width="260">
+
 Connect **Gmail**, **iCloud Mail**, **Yahoo Mail** or any provider with IMAP to see
 your 10 newest emails: sender, subject, time, and which are unread. The envelope
 on the sidebar shows a dot while something is unread, and clicking an email opens
@@ -204,6 +206,8 @@ Glass signs in only to check, keeps the app password in **Windows Credential
 Manager** (not in the data file), opens the inbox read-only so nothing is marked
 as read, and checks again every 3 minutes. **Disconnect** removes the password.
 Outlook.com can't be connected: Microsoft no longer accepts app passwords for it.
+
+<br clear="right">
 
 ### Music
 

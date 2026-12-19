@@ -30,17 +30,25 @@ pub fn set(on: bool, data: &Path) -> io::Result<()> {
     }
 }
 
-/// Points an existing entry at this copy of the app and data file, so moving
-/// the app does not leave Windows starting a path that no longer exists.
+/// Points an existing entry at this copy of the app when the app has moved,
+/// so Windows doesn't start a path that no longer exists. An entry for a
+/// different data file belongs to another copy (one started with its own
+/// `--data`) and is left alone.
 pub fn keep_current(data: &Path) {
     let current = std::env::current_exe().map(|exe| command(&exe, data));
     if let (Ok(Some(entry)), Ok(current)) = (registry::read(), current) {
-        if entry != current {
+        if needs_update(&entry, &current, data) {
             if let Err(e) = registry::write(&current) {
                 eprintln!("could not update the sign-in entry: {e}");
             }
         }
     }
+}
+
+/// Windows paths ignore case, so the data file is compared without it.
+fn needs_update(entry: &str, current: &str, data: &Path) -> bool {
+    let same_data = entry.to_lowercase().ends_with(&format!(" --data \"{}\"", data.display()).to_lowercase());
+    same_data && entry != current
 }
 
 #[cfg(windows)]
@@ -129,5 +137,20 @@ mod tests {
     fn command_quotes_paths_with_spaces() {
         let cmd = super::command(Path::new(r"C:\Program Files\Glass\glass.exe"), Path::new(r"C:\My Data\dashboard.json"));
         assert_eq!(cmd, r#""C:\Program Files\Glass\glass.exe" --data "C:\My Data\dashboard.json""#);
+    }
+
+    #[test]
+    fn only_a_moved_app_updates_its_own_entry() {
+        let data = Path::new(r"C:\Glass\dashboard.json");
+        let entry = super::command(Path::new(r"C:\Old\glass.exe"), data);
+        let moved = super::command(Path::new(r"C:\New\glass.exe"), data);
+        assert!(super::needs_update(&entry, &moved, data), "the app moved: follow it");
+        assert!(!super::needs_update(&moved, &moved, data), "already current");
+        let other_case = super::command(Path::new(r"C:\Old\glass.exe"), Path::new(r"C:\GLASS\Dashboard.json"));
+        assert!(super::needs_update(&other_case, &moved, data), "same file, different letter case");
+
+        let demo = Path::new(r"C:\Demo\dashboard.json");
+        let demo_copy = super::command(Path::new(r"C:\New\glass.exe"), demo);
+        assert!(!super::needs_update(&entry, &demo_copy, demo), "another copy's data file must not take over the entry");
     }
 }
