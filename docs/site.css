@@ -97,7 +97,7 @@ code { font: 500 0.92em/1 ui-monospace, "Cascadia Mono", Consolas, monospace; co
 .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
 
 /* A single large statement, set like a pull quote. */
-.statement { font: 400 clamp(26px, 3.2vw, 44px)/1.22 var(--f-display); letter-spacing: -0.02em; color: var(--ink); max-width: 30ch; }
+.statement { font: 400 clamp(30px, 4.3vw, 62px)/1.16 var(--f-display); letter-spacing: -0.025em; color: var(--ink); max-width: 27ch; }
 
 /* What's inside: one lead tile with a screenshot, compact tiles around it. */
 .inside h2 { max-width: var(--max); margin: 0 auto clamp(40px, 5vw, 64px); }
@@ -159,9 +159,24 @@ code { font: 500 0.92em/1 ui-monospace, "Cascadia Mono", Consolas, monospace; co
 .js .shot-frame { animation: settle 1300ms var(--ease) both 250ms; }
 .js .stage figcaption { animation: fade 800ms var(--ease) both 900ms; }
 
-/* Scrolling through the hero draws the slab back and lifts the app (site.js sets --hero-p, 0 to 1). */
-.hero { transform: scale(calc(1 - var(--hero-p, 0) * 0.06)); transform-origin: 50% 0; }
-.shot-frame { translate: 0 calc(var(--hero-p, 0) * -48px); }
+/* Hero zoom-out. The hero stays pinned while its track scrolls past; site.js
+   sets --z from 0 (zoomed into the sidebar's glass rail) to 1 (the whole app). */
+.js .hero-track { height: 205vh; }
+.js .hero { position: sticky; top: var(--edge); min-height: calc(100vh - 2 * var(--edge)); overflow: clip; }
+.hero-copy { position: relative; z-index: 2; }
+.stage { position: relative; z-index: 1; }
+.js .shot-frame { transform-origin: 9% 40%; scale: calc(1 + (1 - var(--z, 1)) * 1.9); }
+.js .stage figcaption { opacity: calc((var(--z, 1) - 0.7) * 3.4); }
+
+/* The magnifier: a glass lens carrying an enlarged copy of the statement. */
+.statement-wrap { position: relative; }
+.lens { position: absolute; left: 0; top: 0; width: 184px; height: 184px; border-radius: 50%; overflow: hidden; pointer-events: none;
+  background: var(--canvas); will-change: transform;
+  box-shadow: inset 0 0 0 1px rgba(214, 230, 250, 0.38), inset 0 -22px 30px -20px rgba(214, 235, 255, 0.38),
+    inset 0 16px 26px -16px rgba(0, 0, 0, 0.7), 0 34px 56px -26px #000, 0 10px 18px -12px #000; }
+.lens::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(55% 38% at 34% 20%, rgba(255, 255, 255, 0.24), transparent 70%); }
+.lens-copy { position: absolute; left: 0; top: 0; margin: 0; max-width: none; transform-origin: 0 0; }
 
 .js [data-reveal] { opacity: 0; transform: translateY(36px);
   transition: opacity 800ms var(--ease), transform 1000ms var(--ease); transition-delay: calc(var(--d, 0) * 90ms); }
@@ -179,6 +194,12 @@ code { font: 500 0.92em/1 ui-monospace, "Cascadia Mono", Consolas, monospace; co
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tile-lead { grid-column: span 2; grid-row: auto; }
   .steps { grid-template-columns: minmax(0, 1fr); }
+  /* The hero is taller than a phone screen, so it scrolls normally there. */
+  .js .hero-track { height: auto; }
+  .js .hero { position: static; min-height: 0; }
+  .js .shot-frame { scale: none; }
+  .js .stage figcaption { opacity: 1; }
+  .lens { width: 118px; height: 118px; }
   .tile-wide { flex-direction: column; align-items: flex-start; gap: 12px; }
   .tile-wide h3 { width: auto; }
 }
@@ -196,8 +217,11 @@ code { font: 500 0.92em/1 ui-monospace, "Cascadia Mono", Consolas, monospace; co
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before { transition: none !important; animation: none !important; }
-  .hero { transform: none; }
-  .shot-frame { translate: none; }
+  .js .hero-track { height: auto; }
+  .js .hero { position: static; min-height: 0; }
+  .js .shot-frame { scale: none; }
+  .js .stage figcaption { opacity: 1; }
+  .lens { display: none; }
   .js [data-reveal], .statement .word { opacity: 1; transform: none; }
   .js .steps li[data-reveal]::before { transform: none; }
 }
