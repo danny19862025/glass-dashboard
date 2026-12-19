@@ -4,7 +4,9 @@
 mod feeds;
 mod history;
 mod ical;
+mod inbox;
 mod links;
+mod media;
 mod protocol;
 mod shape;
 mod startup;
@@ -40,6 +42,8 @@ enum WidgetEvent {
     OpenLink(String),
     Startup(bool),
     NotificationSettings,
+    NotificationAccess,
+    Media(media::Command),
     Orient(Orientation),
 }
 
@@ -55,6 +59,10 @@ impl WidgetEvent {
             "startup:on" => Some(Self::Startup(true)),
             "startup:off" => Some(Self::Startup(false)),
             "settings:notifications" => Some(Self::NotificationSettings),
+            "settings:notification-access" => Some(Self::NotificationAccess),
+            "media:toggle" => Some(Self::Media(media::Command::Toggle)),
+            "media:next" => Some(Self::Media(media::Command::Next)),
+            "media:previous" => Some(Self::Media(media::Command::Previous)),
             "layout:vertical" => Some(Self::Orient(Orientation::Vertical)),
             "layout:horizontal" => Some(Self::Orient(Orientation::Horizontal)),
             other if other.starts_with("tint:") => {
@@ -180,11 +188,14 @@ fn main() -> wry::Result<()> {
     if let Some(path) = &startup_data {
         startup::keep_current(path);
     }
+    let player = media::start();
     let app = data_file.and_then(Store::open).map(|store| {
         let store = Arc::new(store);
         let background = protocol::Background {
             feeds: feeds::start(Arc::clone(&store)),
             recents: history::start(Arc::clone(&store)),
+            inbox: inbox::start(Arc::clone(&store)),
+            media: Arc::clone(&player),
         };
         (store, background)
     });
@@ -299,6 +310,8 @@ fn main() -> wry::Result<()> {
             Event::UserEvent(WidgetEvent::OpenLink(url)) => shell_open(&url),
             // Windows has no supported switch for Do not disturb; open the page that has it.
             Event::UserEvent(WidgetEvent::NotificationSettings) => shell_open("ms-settings:notifications"),
+            Event::UserEvent(WidgetEvent::NotificationAccess) => shell_open("ms-settings:privacy-notifications"),
+            Event::UserEvent(WidgetEvent::Media(command)) => player.send(command),
             Event::WindowEvent { event: WindowEvent::Moved(pos), .. } => {
                 placement.remember(layout.rail_position(&window, pos));
                 save_at = settle();
@@ -353,6 +366,8 @@ mod tests {
         assert!(WidgetEvent::parse("settings:ms-settings:privacy").is_none());
         assert!(matches!(WidgetEvent::parse("layout:horizontal"), Some(WidgetEvent::Orient(Orientation::Horizontal))));
         assert!(WidgetEvent::parse("layout:diagonal").is_none());
+        assert!(matches!(WidgetEvent::parse("media:next"), Some(WidgetEvent::Media(super::media::Command::Next))));
+        assert!(WidgetEvent::parse("media:stop").is_none());
     }
 
     #[test]

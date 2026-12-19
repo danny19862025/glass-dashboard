@@ -52,6 +52,14 @@ cargo run --release
   WhatsApp, ready for you to press send. WhatsApp and the others don't let other
   apps read your chats, so the widget never shows or reads them. Contacts are
   kept in the data file only.
+- **Recent messages** (Messages section, off until you turn it on) lists the
+  latest WhatsApp, Telegram, Phone Link, Messenger, Signal and Discord messages
+  from the notifications Windows keeps. They are read on this computer, every
+  20 seconds, held in memory only and never saved. If Windows has notification
+  access turned off, the section links to the setting.
+- **Music** (the note button) shows what Windows' media controls are playing,
+  such as Spotify, YouTube in a browser or Media Player, with previous,
+  play/pause and next. The button turns blue while something plays.
 - **About Glass** (bottom of Settings) links to this repository and to
   Buy Me a Coffee. The Website button is greyed out until the site exists.
 

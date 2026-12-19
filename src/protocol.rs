@@ -6,6 +6,8 @@ use std::sync::Arc;
 
 use crate::feeds::Feeds;
 use crate::history::Recents;
+use crate::inbox::Inbox;
+use crate::media::Media;
 use crate::store::{Dashboard, Store};
 
 const INDEX_HTML: &str = include_str!("../static/index.html");
@@ -18,11 +20,14 @@ const AI_JS: &str = include_str!("../static/ai.js");
 const WEATHER_JS: &str = include_str!("../static/weather.js");
 const FOCUS_JS: &str = include_str!("../static/focus.js");
 const MESSAGES_JS: &str = include_str!("../static/messages.js");
+const MUSIC_JS: &str = include_str!("../static/music.js");
 
 /// The background workers the page reads from.
 pub struct Background {
     pub feeds: Arc<Feeds>,
     pub recents: Arc<Recents>,
+    pub inbox: Arc<Inbox>,
+    pub media: Arc<Media>,
 }
 
 pub type Reply = Response<Cow<'static, [u8]>>;
@@ -39,6 +44,13 @@ fn text(status: StatusCode, message: String) -> Reply {
     reply(status, "text/plain; charset=utf-8", message.into_bytes())
 }
 
+fn json(body: serde_json::Result<Vec<u8>>, what: &str) -> Reply {
+    match body {
+        Ok(body) => reply(StatusCode::OK, "application/json", body),
+        Err(e) => text(StatusCode::INTERNAL_SERVER_ERROR, format!("could not encode {what}: {e}")),
+    }
+}
+
 pub fn error_page(message: &str) -> Reply {
     let escaped = message
         .replace('&', "&amp;")
@@ -53,7 +65,7 @@ pub fn error_page(message: &str) -> Reply {
 }
 
 pub fn handle(store: &Store, background: &Background, request: &Request<Vec<u8>>) -> Reply {
-    let Background { feeds, recents } = background;
+    let Background { feeds, recents, inbox, media } = background;
     match (request.method(), request.uri().path()) {
         (&Method::GET, "/") => reply(StatusCode::OK, "text/html; charset=utf-8", INDEX_HTML.as_bytes()),
         (&Method::GET, "/style.css") => reply(StatusCode::OK, "text/css; charset=utf-8", STYLE_CSS.as_bytes()),
@@ -64,6 +76,13 @@ pub fn handle(store: &Store, background: &Background, request: &Request<Vec<u8>>
         (&Method::GET, "/focus.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", FOCUS_JS.as_bytes()),
         (&Method::GET, "/weather.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", WEATHER_JS.as_bytes()),
         (&Method::GET, "/messages.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", MESSAGES_JS.as_bytes()),
+        (&Method::GET, "/music.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", MUSIC_JS.as_bytes()),
+        (&Method::GET, "/api/media") => json(media.snapshot_json(), "what is playing"),
+        (&Method::GET, "/api/messages/recent") => json(inbox.snapshot_json(), "recent messages"),
+        (&Method::POST, "/api/messages/refresh") => {
+            inbox.refresh_soon();
+            reply(StatusCode::NO_CONTENT, "text/plain", &b""[..])
+        }
         (&Method::GET, "/ai.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", AI_JS.as_bytes()),
         (&Method::GET, "/api/ai/recent") => match recents.snapshot_json() {
             Ok(body) => reply(StatusCode::OK, "application/json", body),
@@ -96,6 +115,7 @@ pub fn handle(store: &Store, background: &Background, request: &Request<Vec<u8>>
             let before = store.snapshot();
             let calendars_changed = before.calendars != next.calendars;
             let history_changed = before.read_history != next.read_history;
+            let inbox_changed = before.read_notifications != next.read_notifications;
             match store.replace(next) {
                 Ok(()) => {
                     if calendars_changed {
@@ -103,6 +123,9 @@ pub fn handle(store: &Store, background: &Background, request: &Request<Vec<u8>>
                     }
                     if history_changed {
                         recents.refresh_soon();
+                    }
+                    if inbox_changed {
+                        inbox.refresh_soon();
                     }
                     reply(StatusCode::NO_CONTENT, "text/plain", &b""[..])
                 }
@@ -125,7 +148,8 @@ mod tests {
     fn background() -> (Background, Wakes) {
         let (feeds, feeds_wake) = Feeds::new();
         let (recents, recents_wake) = Recents::new();
-        (Background { feeds, recents }, (feeds_wake, recents_wake))
+        let (inbox, _) = Inbox::new();
+        (Background { feeds, recents, inbox, media: Media::new().0 }, (feeds_wake, recents_wake))
     }
 
     fn request(method: Method, path: &str, body: &[u8]) -> Request<Vec<u8>> {
@@ -194,7 +218,7 @@ mod tests {
         let page = handle(&store, &bg, &request(Method::GET, "/", b""));
         assert_eq!(page.status(), StatusCode::OK);
         assert!(std::str::from_utf8(page.body()).expect("utf8").contains("timer-toggle"));
-        for script in ["/app.js", "/shell.js", "/sections.js", "/events.js", "/ai.js", "/weather.js", "/focus.js", "/messages.js"] {
+        for script in ["/app.js", "/shell.js", "/sections.js", "/events.js", "/ai.js", "/weather.js", "/focus.js", "/messages.js", "/music.js"] {
             assert_eq!(handle(&store, &bg, &request(Method::GET, script, b"")).status(), StatusCode::OK, "{script}");
         }
     }

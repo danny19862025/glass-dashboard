@@ -16,3 +16,5 @@ wry = "0.58.2"
 
 [target."cfg(windows)".dependencies]
 windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_Registry", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+# WinRT: the media session (now playing, play/pause) and the notification list.
+windows = { version = "0.62", features = ["Foundation", "Foundation_Collections", "ApplicationModel", "Media_Control", "UI_Notifications", "UI_Notifications_Management", "Win32_System_WinRT"] }

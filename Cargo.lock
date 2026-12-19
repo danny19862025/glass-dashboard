@@ -832,6 +832,7 @@ dependencies = [
  "serde_json",
  "tao",
  "ureq",
+ "windows",
  "windows-sys 0.101.0",
  "wry",
 ]

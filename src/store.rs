@@ -75,6 +75,8 @@ pub struct Dashboard {
     pub ai_pins: Vec<AiPin>,
     /// Whether the AI section may list recent chats from the browser history.
     pub read_history: bool,
+    /// Whether the Messages section may list messaging apps' notifications.
+    pub read_notifications: bool,
     pub weather: Option<WeatherPlace>,
     /// More cities shown under the main one, as current weather only.
     pub weather_cities: Vec<WeatherPlace>,
@@ -227,6 +229,7 @@ impl Default for Dashboard {
             calendars: Vec::new(),
             ai_pins: Vec::new(),
             read_history: false,
+            read_notifications: false,
             weather: None,
             weather_cities: Vec::new(),
             weather_unit: String::from("c"),

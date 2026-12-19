@@ -6,6 +6,106 @@
 
 const MAX_CONTACTS = 30;
 const MAX_DRAFT = 2000;
+const INBOX_POLL_MS = 20000;
+const APP_MONO = { whatsapp: "WA", telegram: "TG", phonelink: "PL" };
+
+// Recent messages come from the notifications Windows keeps, read by the shell
+// once the user turns this on. They are never saved.
+const inbox = { status: "off", message: "", messages: [] };
+let inboxTimer = null;
+
+function inboxRow(m) {
+  const li = document.createElement("li");
+  li.className = "ai-row";
+  const open = document.createElement("button");
+  open.type = "button";
+  open.className = "ai-item";
+  open.disabled = !m.page;
+  open.title = m.page ? `Open ${m.app}` : m.app;
+  const mono = document.createElement("span");
+  mono.className = "mono";
+  mono.textContent = APP_MONO[m.page] || m.app.slice(0, 2);
+  const text = document.createElement("span");
+  text.className = "ai-text";
+  const sender = document.createElement("strong");
+  sender.textContent = m.sender;
+  const body = document.createElement("span");
+  body.className = "inbox-text";
+  body.textContent = m.text;
+  const meta = document.createElement("span");
+  meta.textContent = `${m.app} · ${relativeTime(m.time)}`;
+  text.append(sender, body, meta);
+  open.append(mono, text);
+  if (m.page) open.addEventListener("click", () => sendShell(`page:${m.page}`));
+  li.append(open);
+  return li;
+}
+
+function inboxButton(label, onClick) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "primary";
+  btn.textContent = label;
+  btn.addEventListener("click", onClick);
+  return btn;
+}
+
+function renderInbox() {
+  const list = $("inbox-list");
+  $("inbox-off").hidden = !state.read_notifications;
+  if (!state.read_notifications) {
+    return list.replaceChildren(messageRow(
+      "Show the latest messages from WhatsApp, Telegram, Phone Link and other messaging apps, read from Windows notifications on this computer only.",
+      inboxButton("Show my recent messages", () => {
+        state.read_notifications = true;
+        inbox.status = "loading";
+        commit();
+        pollInbox(800);
+      }),
+    ));
+  }
+  if (inbox.status === "denied") {
+    return list.replaceChildren(messageRow(
+      "Windows is not letting Glass read notifications. Turn on notification access for apps, then come back.",
+      inboxButton("Open Windows settings", () => sendShell("settings:notification-access")),
+    ));
+  }
+  if (inbox.status === "error") return list.replaceChildren(messageRow(inbox.message));
+  if (!inbox.messages.length) {
+    const waiting = inbox.status !== "ok";
+    return list.replaceChildren(messageRow(waiting ? "Reading notifications…" : "No message notifications right now. New ones show up here."));
+  }
+  list.replaceChildren(...inbox.messages.map(inboxRow));
+}
+
+async function loadInbox() {
+  clearTimeout(inboxTimer);
+  try {
+    const res = await fetch("/api/messages/recent");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    Object.assign(inbox, { message: "" }, await res.json());
+  } catch (err) {
+    console.error("could not read recent messages", err);
+  }
+  renderInbox();
+  if (state.read_notifications) pollInbox(inbox.status === "ok" || inbox.status === "error" ? INBOX_POLL_MS : 1500);
+}
+
+function pollInbox(delay) {
+  clearTimeout(inboxTimer);
+  inboxTimer = setTimeout(loadInbox, delay);
+}
+
+async function refreshInbox() {
+  if (!state.read_notifications) return;
+  try {
+    const res = await fetch("/api/messages/refresh", { method: "POST" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  } catch (err) {
+    console.error("could not refresh recent messages", err);
+  }
+  pollInbox(600);
+}
 
 function initials(name) {
   const parts = name.trim().split(/\s+/);
@@ -51,6 +151,7 @@ function renderMessages() {
   select.replaceChildren(...contacts.map((c) => new Option(c.name, c.id)));
   if (contacts.some((c) => c.id === keep)) select.value = keep;
   $("msg-form").hidden = !contacts.length;
+  renderInbox();
 }
 
 // Accepts "+61 400 111 222" or "0061 400 111 222"; local numbers starting with 0 are refused
@@ -107,6 +208,12 @@ function bindMessages() {
   $("contact-toggle").addEventListener("click", () => toggleContactForm($("contact-form").hidden));
   $("contact-form").addEventListener("submit", addContact);
   $("msg-form").addEventListener("submit", sendDraft);
+  $("inbox-off").addEventListener("click", () => {
+    state.read_notifications = false;
+    inbox.messages = [];
+    commit();
+  });
+  document.querySelector('.rail-btn[data-view="messages"]').addEventListener("click", refreshInbox);
   $("msg-text").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && e.ctrlKey) sendDraft(e);
   });
