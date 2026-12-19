@@ -2,7 +2,7 @@
 
 A floating glass sidebar for Windows 10 and 11. It sits on your desktop, folds down
 to a slim pill, and opens into a panel with your tasks, notes, focus timer,
-calendar, weather, AI chats, messages and music controls. Written in Rust;
+calendar, weather, AI chats, messages, mail and music controls. Written in Rust;
 everything you enter is saved on your own computer.
 
 <p align="center">
@@ -11,9 +11,16 @@ everything you enter is saved on your own computer.
   <img src="docs/screenshots/home.jpg" alt="Glass open on Home, with stats, focus timer and a 7-day chart" height="460">
 </p>
 
-**[Download Glass.exe](https://github.com/danny19862025/glass-dashboard/releases/latest)**
-&nbsp;·&nbsp; [Website](https://danny19862025.github.io/glass-dashboard/)
-&nbsp;·&nbsp; Windows 10 / 11, 64-bit &nbsp;·&nbsp; 8 MB, no installer
+<p align="center">
+  <a href="https://github.com/danny19862025/glass-dashboard/releases/latest"><strong>Download Glass.exe</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://danny19862025.github.io/glass-dashboard/"><img src="docs/icon.png" alt="" width="18" height="18" align="center"> Website</a>
+  &nbsp;·&nbsp; Windows 10 / 11, 64-bit &nbsp;·&nbsp; 9 MB, no installer
+</p>
+
+<p align="center">
+  <a href="https://buymeacoffee.com/danny1986"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%E2%98%95&slug=danny1986&button_colour=FFDD00&font_colour=000000&font_family=Comic&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a coffee" height="44"></a>
+</p>
 
 ## Contents
 
@@ -178,6 +185,26 @@ what Windows shows as a notification.
 
 <br clear="right">
 
+### Mail
+
+Connect **Gmail**, **iCloud Mail**, **Yahoo Mail** or any provider with IMAP to see
+your 10 newest emails: sender, subject, time, and which are unread. The envelope
+on the sidebar shows a dot while something is unread, and clicking an email opens
+your webmail.
+
+1. Create an **app password** for your mail account (not your normal password):
+   - Gmail: [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)
+     (needs 2-Step Verification).
+   - iCloud: account.apple.com > Sign-In and Security > App-Specific Passwords.
+   - Yahoo: Account security > Generate app password.
+2. In Glass, open **Mail**, pick your provider, enter your address and the app
+   password, and press **Connect**.
+
+Glass signs in only to check, keeps the app password in **Windows Credential
+Manager** (not in the data file), opens the inbox read-only so nothing is marked
+as read, and checks again every 3 minutes. **Disconnect** removes the password.
+Outlook.com can't be connected: Microsoft no longer accepts app passwords for it.
+
 ### Music
 
 <img src="docs/screenshots/music.jpg" alt="Music section with the volume slider and lyrics panel" align="right" width="260">
@@ -222,6 +249,7 @@ Glass has no account and no server. What leaves your computer, and when:
 | Weather | Open-Meteo | The position of the cities you pick, and city names you search for |
 | Lyrics | LRCLIB | The song's title and artist, only while the Lyrics panel is open |
 | Calendars | Your calendar provider | A download of the calendars you connect |
+| Mail | Your mail provider | A read-only sign-in that fetches the 10 newest email headers |
 
 Everything else stays on this computer:
 
@@ -231,6 +259,8 @@ Everything else stays on this computer:
   They are held in memory and never written to disk.
 - Calendar links work like passwords, so they are kept in your data file only and
   never printed in error messages.
+- The mail app password is kept in Windows Credential Manager, never in the data
+  file, and is never printed in error messages.
 
 ## Where your data is saved
 
