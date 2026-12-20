@@ -103,7 +103,17 @@ fn has_handler(scheme: &str) -> bool {
     status == ERROR_SUCCESS
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+fn has_handler(scheme: &str) -> bool {
+    let mime = format!("x-scheme-handler/{scheme}");
+    std::process::Command::new("xdg-mime")
+        .args(["query", "default", &mime])
+        .output()
+        .map(|o| o.status.success() && !String::from_utf8_lossy(&o.stdout).trim().is_empty())
+        .unwrap_or(false)
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 fn has_handler(_scheme: &str) -> bool {
     false
 }

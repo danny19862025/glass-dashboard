@@ -281,12 +281,116 @@ mod platform {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+mod platform {
+    use std::process::Command as Process;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    use super::{app_name, Command, NowPlaying, Volume};
+
+    fn run(program: &str, args: &[&str]) -> Option<String> {
+        let out = Process::new(program).args(args).output().ok()?;
+        out.status.success().then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+    }
+
+    pub fn volume() -> Result<Volume, String> {
+        // PipeWire (wpctl): "Volume: 0.65" or "Volume: 0.65 [MUTED]"
+        if let Some(out) = run("wpctl", &["get-volume", "@DEFAULT_AUDIO_SINK@"]) {
+            let muted = out.contains("[MUTED]");
+            if let Some(num) = out.split_whitespace().nth(1).and_then(|s| s.parse::<f32>().ok()) {
+                return Ok(Volume { level: (num * 100.0).round().clamp(0.0, 100.0) as u8, muted });
+            }
+        }
+        // PulseAudio fallback (pactl)
+        if let Some(out) = run("pactl", &["get-sink-volume", "@DEFAULT_SINK@"]) {
+            if let Some(pct) = out.split('%').next().and_then(|s| s.split_whitespace().last()).and_then(|s| s.parse::<u8>().ok()) {
+                let muted = run("pactl", &["get-sink-mute", "@DEFAULT_SINK@"]).map(|m| m.contains("yes")).unwrap_or(false);
+                return Ok(Volume { level: pct.min(100), muted });
+            }
+        }
+        Err(String::from("could not read volume (install wpctl or pactl)"))
+    }
+
+    fn set_volume(level: u8) -> Result<(), String> {
+        let pct = format!("{}%", level.min(100));
+        if run("wpctl", &["set-volume", "@DEFAULT_AUDIO_SINK@", &pct]).is_some() {
+            if level > 0 {
+                let _ = run("wpctl", &["set-mute", "@DEFAULT_AUDIO_SINK@", "0"]);
+            }
+            return Ok(());
+        }
+        if run("pactl", &["set-sink-volume", "@DEFAULT_SINK@", &pct]).is_some() {
+            if level > 0 {
+                let _ = run("pactl", &["set-sink-mute", "@DEFAULT_SINK@", "0"]);
+            }
+            return Ok(());
+        }
+        Err(String::from("could not change volume (install wpctl or pactl)"))
+    }
+
+    #[derive(Default)]
+    pub struct Session;
+
+    impl Session {
+        pub fn read(&mut self) -> Result<Option<NowPlaying>, String> {
+            let fmt = "{{playerName}}\t{{status}}\t{{title}}\t{{artist}}\t{{position}}\t{{mpris:length}}";
+            let Some(out) = run("playerctl", &["metadata", "--format", fmt]) else {
+                return Ok(None);
+            };
+            let line = out.lines().next().unwrap_or("").trim();
+            if line.is_empty() {
+                return Ok(None);
+            }
+            let parts: Vec<&str> = line.split('\t').collect();
+            if parts.len() < 6 {
+                return Ok(None);
+            }
+            let app = app_name(parts[0].trim());
+            let playing = parts[1].trim().eq_ignore_ascii_case("Playing");
+            let title = parts[2].trim().to_string();
+            let artist = parts[3].trim().to_string();
+            if title.is_empty() && artist.is_empty() {
+                return Ok(None);
+            }
+            let position_ms = parts[4].trim().parse::<i64>().unwrap_or(0) / 1000;
+            let duration_ms = parts[5].trim().parse::<i64>().unwrap_or(0) / 1000;
+            let updated_ms = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
+            Ok(Some(NowPlaying {
+                app,
+                title,
+                artist,
+                playing,
+                can_toggle: true,
+                can_next: true,
+                can_previous: true,
+                can_seek: duration_ms > 0,
+                position_ms,
+                duration_ms,
+                updated_ms,
+            }))
+        }
+
+        pub fn control(&mut self, command: Command) -> Result<(), String> {
+            match command {
+                Command::Volume(level) => set_volume(level),
+                Command::Toggle => run("playerctl", &["play-pause"]).map(|_| ()).ok_or_else(|| String::from("playerctl play-pause failed")),
+                Command::Next => run("playerctl", &["next"]).map(|_| ()).ok_or_else(|| String::from("playerctl next failed")),
+                Command::Previous => run("playerctl", &["previous"]).map(|_| ()).ok_or_else(|| String::from("playerctl previous failed")),
+                Command::Seek(ms) => {
+                    let secs = format!("{:.3}", ms as f64 / 1000.0);
+                    run("playerctl", &["position", &secs]).map(|_| ()).ok_or_else(|| String::from("playerctl position failed"))
+                }
+            }
+        }
+    }
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 mod platform {
     use super::{Command, NowPlaying, Volume};
 
     pub fn volume() -> Result<Volume, String> {
-        Err(String::from("volume needs Windows"))
+        Err(String::from("volume needs Windows or Linux"))
     }
 
     #[derive(Default)]
@@ -298,7 +402,7 @@ mod platform {
         }
 
         pub fn control(&mut self, _command: Command) -> Result<(), String> {
-            Err(String::from("media controls need Windows"))
+            Err(String::from("media controls need Windows or Linux"))
         }
     }
 }

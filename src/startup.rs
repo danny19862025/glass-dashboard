@@ -192,7 +192,54 @@ mod registry {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+mod registry {
+    use std::io;
+    use std::path::PathBuf;
+
+    fn desktop_path() -> io::Result<PathBuf> {
+        let base = std::env::var_os("XDG_CONFIG_HOME")
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from)
+            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
+            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "HOME is not set"))?;
+        Ok(base.join("autostart").join("glass-dashboard.desktop"))
+    }
+
+    pub fn read() -> io::Result<Option<String>> {
+        let path = desktop_path()?;
+        match std::fs::read_to_string(&path) {
+            Ok(text) => {
+                let exec = text.lines().find_map(|line| line.strip_prefix("Exec=")).map(str::trim).map(String::from);
+                Ok(exec)
+            }
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+            Err(e) => Err(e),
+        }
+    }
+
+    pub fn write(command: &str) -> io::Result<()> {
+        let path = desktop_path()?;
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        let body = format!(
+            "[Desktop Entry]\nType=Application\nName=Glass\nComment=A floating glass sidebar for your desktop\nExec={command}\nIcon=glass-dashboard\nTerminal=false\nX-GNOME-Autostart-enabled=true\n"
+        );
+        std::fs::write(&path, body)
+    }
+
+    pub fn remove() -> io::Result<()> {
+        let path = desktop_path()?;
+        match std::fs::remove_file(&path) {
+            Ok(()) => Ok(()),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(e),
+        }
+    }
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 mod registry {
     use std::io;
 
@@ -201,7 +248,7 @@ mod registry {
     }
 
     pub fn write(_command: &str) -> io::Result<()> {
-        Err(io::Error::new(io::ErrorKind::Unsupported, "opening at sign-in is only available on Windows"))
+        Err(io::Error::new(io::ErrorKind::Unsupported, "opening at sign-in is only available on Windows and Linux"))
     }
 
     pub fn remove() -> io::Result<()> {

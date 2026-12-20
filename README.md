@@ -111,10 +111,12 @@ cd glass-dashboard
 Launch Glass from your application menu or run `glass-dashboard` in a terminal.
 On Linux, your data is saved in `~/.local/share/glass/` (`dashboard.json` and `widget.json`).
 
-> **Note:** This is a Linux test build. Tasks, notes, focus timer, calendar,
-> weather, AI shortcuts, and message links work, while Windows-only integrations
-> (system media controls, Windows notifications, Credential Manager, and startup
-> registry) are not wired up on Linux yet.
+> **Note:** This is a Linux test build (supports both Wayland and X11). Tasks,
+> notes, focus timer, calendar, weather, AI shortcuts & recent chats (Chrome,
+> Chromium, Edge, Brave, Vivaldi), message links, IMAP mail (via Freedesktop
+> Secret Service / `secret-tool` with a `0600` fallback), music controls
+> (`playerctl` + PipeWire `wpctl` / PulseAudio `pactl`), and XDG autostart work
+> on Linux. Only the Windows notification-history inbox is Windows-only.
 
 **Uninstalling on Linux:**
 

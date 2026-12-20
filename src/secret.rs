@@ -74,12 +74,98 @@ mod platform {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+mod platform {
+    use std::io::{self, Write};
+    use std::os::unix::fs::PermissionsExt;
+    use std::path::PathBuf;
+    use std::process::{Command, Stdio};
+
+    fn fallback_path(target: &str) -> io::Result<PathBuf> {
+        let safe: String = target.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
+        Ok(crate::package::app_dir()?.join(format!(".secret_{safe}")))
+    }
+
+    fn save_keyring(target: &str, user: &str, secret: &str) -> bool {
+        let Ok(mut child) = Command::new("secret-tool")
+            .args(["store", "--label", "Glass Mail", "service", "glass", "target", target, "user", user])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+        else {
+            return false;
+        };
+        if let Some(mut stdin) = child.stdin.take() {
+            if stdin.write_all(secret.as_bytes()).is_err() {
+                return false;
+            }
+        }
+        child.wait().map(|s| s.success()).unwrap_or(false)
+    }
+
+    fn load_keyring(target: &str) -> Option<String> {
+        let output = Command::new("secret-tool")
+            .args(["lookup", "service", "glass", "target", target])
+            .output()
+            .ok()?;
+        if !output.status.success() {
+            return None;
+        }
+        let text = String::from_utf8(output.stdout).ok()?;
+        let trimmed = text.trim_end_matches(['\r', '\n']);
+        (!trimmed.is_empty()).then(|| trimmed.to_string())
+    }
+
+    fn delete_keyring(target: &str) {
+        let _ = Command::new("secret-tool")
+            .args(["clear", "service", "glass", "target", target])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+
+    pub fn save(target: &str, user: &str, secret: &str) -> io::Result<()> {
+        if save_keyring(target, user, secret) {
+            let _ = std::fs::remove_file(fallback_path(target)?);
+            return Ok(());
+        }
+        let path = fallback_path(target)?;
+        std::fs::write(&path, secret.as_bytes())?;
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600))?;
+        Ok(())
+    }
+
+    pub fn load(target: &str) -> io::Result<Option<String>> {
+        if let Some(secret) = load_keyring(target) {
+            return Ok(Some(secret));
+        }
+        let path = fallback_path(target)?;
+        match std::fs::read_to_string(&path) {
+            Ok(s) if !s.is_empty() => Ok(Some(s)),
+            Ok(_) => Ok(None),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+            Err(e) => Err(e),
+        }
+    }
+
+    pub fn delete(target: &str) -> io::Result<()> {
+        delete_keyring(target);
+        let path = fallback_path(target)?;
+        match std::fs::remove_file(&path) {
+            Ok(()) => Ok(()),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(e),
+        }
+    }
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 mod platform {
     use std::io;
 
     pub fn save(_target: &str, _user: &str, _secret: &str) -> io::Result<()> {
-        Err(io::Error::other("saving passwords needs Windows"))
+        Err(io::Error::other("saving passwords needs Windows or Linux"))
     }
 
     pub fn load(_target: &str) -> io::Result<Option<String>> {
@@ -88,6 +174,19 @@ mod platform {
 
     pub fn delete(_target: &str) -> io::Result<()> {
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_secret_roundtrip() {
+        let target = "Glass/test-roundtrip";
+        super::platform::save(target, "test@example.com", "s3cr3t-pass").expect("save secret");
+        assert_eq!(super::platform::load(target).expect("load secret").as_deref(), Some("s3cr3t-pass"));
+        super::platform::delete(target).expect("delete secret");
+        assert_eq!(super::platform::load(target).expect("load after delete"), None);
     }
 }
 
