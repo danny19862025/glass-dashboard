@@ -239,7 +239,7 @@ fn main() -> wry::Result<()> {
         Some(context) => WebViewBuilder::new_with_web_context(context),
         None => WebViewBuilder::new(),
     };
-    let webview = builder
+    let builder = builder
         .with_custom_protocol(String::from("app"), protocol)
         .with_ipc_handler(ipc)
         .with_initialization_script(format!(
@@ -251,8 +251,16 @@ fn main() -> wry::Result<()> {
         ))
         .with_transparent(true)
         .with_background_color((0, 0, 0, 0))
-        .with_url("app://localhost/")
-        .build(&window)?;
+        .with_url("app://localhost/");
+    #[cfg(not(target_os = "linux"))]
+    let webview = builder.build(&window)?;
+    #[cfg(target_os = "linux")]
+    let webview = {
+        use tao::platform::unix::WindowExtUnix;
+        use wry::WebViewBuilderExtUnix;
+        let vbox = window.default_vbox().expect("the GTK window has no default box");
+        builder.build_gtk(vbox)?
+    };
     window.set_visible(true);
     // Shape only once visible: showing the window makes tao re-apply styles.
     shape::apply(&window, &layout, None);
