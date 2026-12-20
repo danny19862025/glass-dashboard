@@ -74,12 +74,49 @@ mod platform {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+mod platform {
+    use std::io;
+    use std::process::Command;
+
+    pub fn save(target: &str, user: &str, secret: &str) -> io::Result<()> {
+        let status = Command::new("/usr/bin/security")
+            .args(["add-generic-password", "-U", "-s", target, "-a", user, "-w", secret])
+            .status()?;
+        if status.success() {
+            Ok(())
+        } else {
+            Err(io::Error::other("could not save the password in macOS Keychain"))
+        }
+    }
+
+    pub fn load(target: &str) -> io::Result<Option<String>> {
+        let output = Command::new("/usr/bin/security")
+            .args(["find-generic-password", "-s", target, "-w"])
+            .output()?;
+        if !output.status.success() {
+            return Ok(None);
+        }
+        let text = String::from_utf8(output.stdout)
+            .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "the saved password is not text"))?;
+        let trimmed = text.trim_end_matches(['\r', '\n']);
+        Ok((!trimmed.is_empty()).then(|| trimmed.to_string()))
+    }
+
+    pub fn delete(target: &str) -> io::Result<()> {
+        let _ = Command::new("/usr/bin/security")
+            .args(["delete-generic-password", "-s", target])
+            .output();
+        Ok(())
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 mod platform {
     use std::io;
 
     pub fn save(_target: &str, _user: &str, _secret: &str) -> io::Result<()> {
-        Err(io::Error::other("saving passwords needs Windows"))
+        Err(io::Error::other("saving passwords needs Windows or macOS"))
     }
 
     pub fn load(_target: &str) -> io::Result<Option<String>> {

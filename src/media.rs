@@ -281,12 +281,141 @@ mod platform {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+mod platform {
+    use std::process::Command as Process;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    use super::{Command, NowPlaying, Volume};
+
+    fn osascript(script: &str) -> Option<String> {
+        let out = Process::new("/usr/bin/osascript").args(["-e", script]).output().ok()?;
+        out.status.success().then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
+    }
+
+    pub fn volume() -> Result<Volume, String> {
+        // "output volume:50, input volume:50, alert volume:100, output muted:false"
+        let out = osascript("get volume settings").ok_or_else(|| String::from("could not read macOS volume"))?;
+        let mut level: u8 = 0;
+        let mut muted = false;
+        for part in out.split(',') {
+            let mut kv = part.splitn(2, ':');
+            let key = kv.next().unwrap_or("").trim();
+            let val = kv.next().unwrap_or("").trim();
+            if key == "output volume" {
+                level = val.parse::<u8>().unwrap_or(0).min(100);
+            } else if key == "output muted" {
+                muted = val.eq_ignore_ascii_case("true");
+            }
+        }
+        Ok(Volume { level, muted })
+    }
+
+    fn set_volume(level: u8) -> Result<(), String> {
+        let lvl = level.min(100);
+        let script = if lvl > 0 {
+            format!("set volume output volume {lvl} without output muted")
+        } else {
+            format!("set volume output volume {lvl}")
+        };
+        osascript(&script).map(|_| ()).ok_or_else(|| String::from("could not set macOS volume"))
+    }
+
+    fn active_player() -> Option<&'static str> {
+        for app in ["Spotify", "Music"] {
+            let check = format!("application \"{app}\" is running");
+            if osascript(&check).as_deref() == Some("true") {
+                return Some(app);
+            }
+        }
+        None
+    }
+
+    #[derive(Default)]
+    pub struct Session;
+
+    impl Session {
+        pub fn read(&mut self) -> Result<Option<NowPlaying>, String> {
+            let Some(app) = active_player() else {
+                return Ok(None);
+            };
+            let duration_expr = if app == "Spotify" {
+                "(duration of current track) / 1000"
+            } else {
+                "duration of current track"
+            };
+            let script = format!(
+                "tell application \"{app}\"\n\
+                   if player state is stopped then return \"\"\n\
+                   set st to (player state as string)\n\
+                   set tName to name of current track\n\
+                   set tArtist to artist of current track\n\
+                   set pos to player position\n\
+                   set dur to {duration_expr}\n\
+                   return st & tab & tName & tab & tArtist & tab & pos & tab & dur\n\
+                 end tell"
+            );
+            let Some(line) = osascript(&script) else {
+                return Ok(None);
+            };
+            if line.is_empty() {
+                return Ok(None);
+            }
+            let parts: Vec<&str> = line.split('\t').collect();
+            if parts.len() < 5 {
+                return Ok(None);
+            }
+            let playing = parts[0].trim().eq_ignore_ascii_case("playing");
+            let title = parts[1].trim().to_string();
+            let artist = parts[2].trim().to_string();
+            if title.is_empty() && artist.is_empty() {
+                return Ok(None);
+            }
+            let position_ms = (parts[3].trim().parse::<f64>().unwrap_or(0.0) * 1000.0) as i64;
+            let duration_ms = (parts[4].trim().parse::<f64>().unwrap_or(0.0) * 1000.0) as i64;
+            let updated_ms = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
+            let display_app = if app == "Music" { "Apple Music" } else { app };
+            Ok(Some(NowPlaying {
+                app: String::from(display_app),
+                title,
+                artist,
+                playing,
+                can_toggle: true,
+                can_next: true,
+                can_previous: true,
+                can_seek: duration_ms > 0,
+                position_ms,
+                duration_ms,
+                updated_ms,
+            }))
+        }
+
+        pub fn control(&mut self, command: Command) -> Result<(), String> {
+            if let Command::Volume(level) = command {
+                return set_volume(level);
+            }
+            let Some(app) = active_player() else {
+                return Ok(());
+            };
+            let action = match command {
+                Command::Toggle => String::from("playpause"),
+                Command::Next => String::from("next track"),
+                Command::Previous => String::from("previous track"),
+                Command::Seek(ms) => format!("set player position to {:.3}", ms as f64 / 1000.0),
+                Command::Volume(_) => unreachable!(),
+            };
+            let script = format!("tell application \"{app}\" to {action}");
+            osascript(&script).map(|_| ()).ok_or_else(|| format!("could not control {app}"))
+        }
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 mod platform {
     use super::{Command, NowPlaying, Volume};
 
     pub fn volume() -> Result<Volume, String> {
-        Err(String::from("volume needs Windows"))
+        Err(String::from("volume needs Windows or macOS"))
     }
 
     #[derive(Default)]
@@ -298,7 +427,7 @@ mod platform {
         }
 
         pub fn control(&mut self, _command: Command) -> Result<(), String> {
-            Err(String::from("media controls need Windows"))
+            Err(String::from("media controls need Windows or macOS"))
         }
     }
 }

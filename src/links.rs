@@ -103,7 +103,23 @@ fn has_handler(scheme: &str) -> bool {
     status == ERROR_SUCCESS
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+fn has_handler(scheme: &str) -> bool {
+    let app = match scheme {
+        "whatsapp" => "WhatsApp",
+        "tg" => "Telegram",
+        _ => return false,
+    };
+    std::process::Command::new("/usr/bin/open")
+        .args(["-Ra", app])
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false)
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 fn has_handler(_scheme: &str) -> bool {
     false
 }

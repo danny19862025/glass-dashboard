@@ -97,10 +97,27 @@ pub fn pick(mut rows: Vec<Row>, per_service: usize) -> Vec<Chat> {
     out
 }
 
-/// Every Chrome and Edge profile's history file on this computer.
+/// Every Chrome, Edge, Brave, Arc, or Vivaldi profile's history file on this computer.
 fn history_files() -> Vec<PathBuf> {
-    let Some(local) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) else { return Vec::new() };
-    let browsers = [local.join("Google/Chrome/User Data"), local.join("Microsoft/Edge/User Data")];
+    #[cfg(windows)]
+    let browsers: Vec<PathBuf> = {
+        let Some(local) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) else { return Vec::new() };
+        vec![local.join("Google/Chrome/User Data"), local.join("Microsoft/Edge/User Data")]
+    };
+    #[cfg(target_os = "macos")]
+    let browsers: Vec<PathBuf> = {
+        let Some(home) = std::env::var_os("HOME").map(PathBuf::from) else { return Vec::new() };
+        let app_support = home.join("Library/Application Support");
+        vec![
+            app_support.join("Google/Chrome"),
+            app_support.join("Microsoft Edge"),
+            app_support.join("BraveSoftware/Brave-Browser"),
+            app_support.join("Arc/User Data"),
+            app_support.join("Vivaldi"),
+        ]
+    };
+    #[cfg(not(any(windows, target_os = "macos")))]
+    let browsers: Vec<PathBuf> = Vec::new();
     let profiles = browsers.iter().filter_map(|dir| std::fs::read_dir(dir).ok()).flatten().flatten();
     profiles
         .filter(|entry| {

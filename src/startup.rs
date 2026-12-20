@@ -192,7 +192,106 @@ mod registry {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+mod registry {
+    use std::io;
+    use std::path::PathBuf;
+
+    const LABEL: &str = "com.danny19862025.glass-dashboard";
+
+    fn plist_path() -> io::Result<PathBuf> {
+        let home = std::env::var_os("HOME")
+            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "HOME is not set"))?;
+        Ok(PathBuf::from(home).join("Library").join("LaunchAgents").join(format!("{LABEL}.plist")))
+    }
+
+    fn xml_escape(s: &str) -> String {
+        s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
+    }
+
+    fn parse_command(command: &str) -> Vec<String> {
+        let mut args = Vec::new();
+        let mut cur = String::new();
+        let mut in_quotes = false;
+        for ch in command.chars() {
+            match ch {
+                '"' => in_quotes = !in_quotes,
+                c if c.is_whitespace() && !in_quotes => {
+                    if !cur.is_empty() {
+                        args.push(std::mem::take(&mut cur));
+                    }
+                }
+                c => cur.push(c),
+            }
+        }
+        if !cur.is_empty() {
+            args.push(cur);
+        }
+        args
+    }
+
+    pub fn read() -> io::Result<Option<String>> {
+        let path = plist_path()?;
+        match std::fs::read_to_string(&path) {
+            Ok(text) => {
+                let mut args = Vec::new();
+                for line in text.lines() {
+                    let trimmed = line.trim();
+                    if let Some(inner) = trimmed.strip_prefix("<string>").and_then(|s| s.strip_suffix("</string>")) {
+                        if inner != LABEL {
+                            args.push(inner.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&"));
+                        }
+                    }
+                }
+                if args.len() >= 3 && args[1] == "--data" {
+                    Ok(Some(format!("\"{}\" --data \"{}\"", args[0], args[2])))
+                } else if !args.is_empty() {
+                    Ok(Some(args.join(" ")))
+                } else {
+                    Ok(Some(String::new()))
+                }
+            }
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+            Err(e) => Err(e),
+        }
+    }
+
+    pub fn write(command: &str) -> io::Result<()> {
+        let path = plist_path()?;
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        let args = parse_command(command);
+        let items: String = args.iter().map(|a| format!("    <string>{}</string>\n", xml_escape(a))).collect();
+        let plist = format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n\
+<plist version=\"1.0\">\n\
+<dict>\n\
+  <key>Label</key>\n\
+  <string>{LABEL}</string>\n\
+  <key>ProgramArguments</key>\n\
+  <array>\n\
+{items}  </array>\n\
+  <key>RunAtLoad</key>\n\
+  <true/>\n\
+</dict>\n\
+</plist>\n"
+        );
+        std::fs::write(&path, plist)
+    }
+
+    pub fn remove() -> io::Result<()> {
+        let path = plist_path()?;
+        match std::fs::remove_file(&path) {
+            Ok(()) => Ok(()),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(e),
+        }
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 mod registry {
     use std::io;
 
@@ -201,7 +300,7 @@ mod registry {
     }
 
     pub fn write(_command: &str) -> io::Result<()> {
-        Err(io::Error::new(io::ErrorKind::Unsupported, "opening at sign-in is only available on Windows"))
+        Err(io::Error::new(io::ErrorKind::Unsupported, "opening at sign-in is only available on Windows and macOS"))
     }
 
     pub fn remove() -> io::Result<()> {

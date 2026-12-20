@@ -16,10 +16,11 @@ everything you enter is saved on your own computer.
   &nbsp;·&nbsp;
   <a href="https://github.com/danny19862025/glass-dashboard/releases/latest"><strong>Download Glass.exe</strong></a>
   &nbsp;·&nbsp;
+  <a href="#macos-test-install"><strong>macOS (test install)</strong></a>
+  &nbsp;·&nbsp;
   <a href="#linux-test-install"><strong>Linux (test install)</strong></a>
   &nbsp;·&nbsp;
   <a href="https://danny19862025.github.io/glass-dashboard/"><img src="docs/icon.png" alt="" width="18" height="18" align="center"> Website</a>
-  &nbsp;·&nbsp; Windows 10 / 11 &amp; Linux (test)
 </p>
 
 <p align="center">
@@ -30,6 +31,7 @@ everything you enter is saved on your own computer.
 
 - [Install](#install)
   - [Windows](#windows)
+  - [macOS (test install)](#macos-test-install)
   - [Linux (test install)](#linux-test-install)
 - [Using the widget](#using-the-widget)
 - [Sections](#sections)
@@ -70,6 +72,45 @@ one, and open it again. Your data stays in the same folder.
 
 **Uninstalling:** turn off **Open when I sign in** in Settings, close Glass, and
 delete its folder.
+
+### macOS (test install)
+
+An experimental macOS build is available on the
+[`macos-test-install`](https://github.com/danny19862025/glass-dashboard/tree/macos-test-install)
+branch. It compiles from source and packages `Glass.app` into `/Applications`
+(or `~/Applications`).
+
+**1. Prerequisites:** Xcode Command Line Tools (`xcode-select --install`) and
+[Rust](https://rustup.rs/).
+
+**2. Run the macOS test installer:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/danny19862025/glass-dashboard/macos-test-install/packaging/install-macos.sh | bash
+```
+
+Or clone the branch and run the script locally:
+
+```bash
+git clone -b macos-test-install https://github.com/danny19862025/glass-dashboard.git
+cd glass-dashboard
+./packaging/install-macos.sh
+```
+
+Launch **Glass** from Spotlight or Applications. On macOS, your data is saved in
+`~/Library/Application Support/Glass/`.
+
+> **Note:** This is a macOS test build. Tasks, notes, focus timer, calendar,
+> weather, AI shortcuts & recent chats (Chrome, Edge, Brave, Arc, Vivaldi),
+> message links, IMAP mail (via macOS Keychain), music controls (Spotify & Apple
+> Music + system volume), and LaunchAgent startup work on macOS. Only the
+> Windows notification-history inbox is Windows-only.
+
+**Uninstalling on macOS:**
+
+```bash
+./packaging/uninstall-macos.sh
+```
 
 ### Linux (test install)
 
