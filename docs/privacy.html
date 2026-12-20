@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy: Glass</title>
+  <meta name="description" content="What the Glass sidebar for Windows reads, what it saves, and what it sends over the internet.">
+  <link rel="icon" href="icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500&display=swap">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="top">
+    <a class="mark" href="./" aria-label="Glass home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7.5h12M6 12h12M6 16.5h12"/></svg>
+      Glass
+    </a>
+    <nav aria-label="Page">
+      <a href="./#inside">What's inside</a>
+      <a href="./#install">Install</a>
+      <a href="https://github.com/danny19862025/glass-dashboard">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="policy">
+    <h1>Privacy policy</h1>
+    <p class="lead">Last updated 20 December 2026. This covers the Glass app, from the Microsoft Store or from GitHub.</p>
+
+    <h2>The short version</h2>
+    <p>Glass has no account, no server of its own, no ads and no analytics. The developer never receives anything you type or anything Glass reads. What you enter is saved on your own computer, and the few things that go over the internet go straight to the service named below.</p>
+
+    <h2>What is saved on your computer</h2>
+    <ul>
+      <li>Your tasks, notes, focus sessions, contacts, weather cities, calendar links and settings, in one file called <code>dashboard.json</code>.</li>
+      <li>The widget's position and glass settings, in <code>widget.json</code>.</li>
+      <li>If you connect mail, the app password, in Windows Credential Manager. It is never written to the data files and never shown in error messages.</li>
+    </ul>
+    <p>The Store version keeps these files in its own app folder, which Windows deletes when you uninstall Glass. The GitHub version keeps them next to <code>Glass.exe</code>.</p>
+
+    <h2>What Glass reads, only after you turn it on</h2>
+    <ul>
+      <li><strong>Recent AI chats:</strong> a temporary copy of your Chrome or Edge history is searched for Claude, Gemini and ChatGPT pages only. Other history is not read or kept.</li>
+      <li><strong>Recent messages:</strong> Windows notifications from messaging apps (WhatsApp, Telegram, Phone Link, Messenger, Signal, Discord). Windows asks for your permission first. They are held in memory and never saved.</li>
+      <li><strong>Music:</strong> the title, artist and position of what is playing, from Windows' media controls, and the system volume.</li>
+    </ul>
+
+    <h2>What is sent over the internet</h2>
+    <table>
+      <thead><tr><th scope="col">Feature</th><th scope="col">Sent to</th><th scope="col">What is sent</th></tr></thead>
+      <tbody>
+        <tr><td>Weather</td><td>Open-Meteo</td><td>The position of the cities you pick, and city names you search for.</td></tr>
+        <tr><td>Lyrics</td><td>LRCLIB</td><td>The song's title and artist, only while the Lyrics panel is open.</td></tr>
+        <tr><td>Calendars</td><td>Your calendar provider</td><td>A request to download the calendar links you added.</td></tr>
+        <tr><td>Mail</td><td>Your mail provider</td><td>A sign-in with your address and app password, then a read-only request for the headers of your 10 newest emails.</td></tr>
+      </tbody>
+    </table>
+    <p>Each of these services has its own privacy policy. Glass sends nothing else, and nothing at all to the developer.</p>
+
+    <h2>Links Glass opens</h2>
+    <p>Buttons for WhatsApp, Telegram, Phone Link, Gmail, the GitHub page and similar open those apps or your browser. What happens there is covered by that service's policy.</p>
+
+    <h2>Removing your data</h2>
+    <p>Disconnect mail in Glass to delete the saved password. Delete <code>dashboard.json</code> and <code>widget.json</code>, or uninstall the Store version, to remove everything else.</p>
+
+    <h2>Children</h2>
+    <p>Glass does not collect personal information from anyone, including children.</p>
+
+    <h2>Changes and questions</h2>
+    <p>Changes to this policy are published on this page and in the app's <a href="https://github.com/danny19862025/glass-dashboard">GitHub repository</a>. Ask questions by <a href="https://github.com/danny19862025/glass-dashboard/issues">opening an issue</a> there.</p>
+  </main>
+
+  <footer class="foot">
+    <a class="mark" href="./" aria-label="Glass home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7.5h12M6 12h12M6 16.5h12"/></svg>
+      Glass
+    </a>
+    <p>Written in Rust by <a href="https://github.com/danny19862025">danny19862025</a>.</p>
+    <nav aria-label="Elsewhere">
+      <a href="https://github.com/danny19862025/glass-dashboard">GitHub</a>
+      <a href="https://github.com/danny19862025/glass-dashboard/releases">Releases</a>
+      <a href="privacy.html">Privacy policy</a>
+    </nav>
+  </footer>
+</body>
+</html>

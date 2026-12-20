@@ -71,6 +71,11 @@ Set-Content -Path $manifestPath -Value $manifest -Encoding utf8
 # resources.pri lets Windows pick each logo's scale-100/200 or targetsize variant.
 $priConfig = Join-Path $OutDir "priconfig.xml"
 Invoke-Tool $makepri @("createconfig", "/cf", $priConfig, "/dq", "en-US", "/pv", "10.0.0", "/o")
+# The default config splits scale-200 logos into a separate resources.scale-200.pri meant
+# for resource packs; a single .msix needs every variant in one resources.pri.
+[xml]$config = Get-Content $priConfig -Raw
+foreach ($node in @($config.SelectNodes("//packaging"))) { [void]$node.ParentNode.RemoveChild($node) }
+$config.Save($priConfig)
 Invoke-Tool $makepri @("new", "/pr", $layout, "/cf", $priConfig, "/mn", $manifestPath, "/of", (Join-Path $layout "resources.pri"), "/o")
 
 $package = Join-Path $OutDir "Glass_${version}_x64.msix"

@@ -31,6 +31,7 @@ everything you enter is saved on your own computer.
 - [Privacy](#privacy)
 - [Where your data is saved](#where-your-data-is-saved)
 - [Build from source](#build-from-source)
+- [Microsoft Store package](#microsoft-store-package)
 - [Troubleshooting](#troubleshooting)
 
 ## Install
@@ -266,12 +267,19 @@ Everything else stays on this computer:
 - The mail app password is kept in Windows Credential Manager, never in the data
   file, and is never printed in error messages.
 
+The full [privacy policy](https://danny19862025.github.io/glass-dashboard/privacy.html)
+is on the website.
+
 ## Where your data is saved
 
 Your tasks, notes, settings and contacts are saved in `dashboard.json`, next to
 `Glass.exe`. The widget's position and glass settings are in `widget.json`, next
 to that. To keep the data somewhere else, start Glass with `--data <path>` or set
 the `GLASS_DATA` environment variable (`--data` wins if both are set).
+
+The Microsoft Store version can't write next to its exe, so it keeps both files in
+`%LOCALAPPDATA%\Glass`, which Windows maps into the app's own folder and deletes
+when you uninstall it.
 
 Each save writes a temporary file first and then swaps it in, so a crash in the
 middle of a save can't leave a half-written file.
@@ -301,6 +309,52 @@ the level it already has.
 The app icon is drawn by `tools/make_icon.py` (plain Python, no libraries) and
 embedded by `build.rs`. The website is the plain HTML in `docs/`, published by
 GitHub Pages.
+
+## Microsoft Store package
+
+`packaging/` builds Glass as an MSIX package, the format the Microsoft Store takes.
+The same exe notices when it runs from a package and then keeps its data in the
+app's own folder, uses Windows' Startup apps setting for **Open when I sign in**,
+and asks Windows' permission before reading notifications.
+
+You need the Windows SDK (it comes with Visual Studio's C++ tools).
+
+**Try it on this PC.** Turn on Developer Mode (Settings > System > For developers),
+then:
+
+```powershell
+cargo build --release
+./packaging/build-msix.ps1 -Register
+```
+
+This installs a test copy. Remove it with
+`Get-AppxPackage GlassSidebar.LocalTest | Remove-AppxPackage`.
+
+**Upload it to the Store.**
+
+1. Make a developer account in [Partner Center](https://partner.microsoft.com/dashboard)
+   and reserve the app's name.
+2. Open the app's **Product management > Product identity** page and copy
+   `Package/Identity/Name`, `Package/Identity/Publisher` and
+   `Package/Properties/PublisherDisplayName`.
+3. Build the package with those values and the name you reserved:
+
+   ```powershell
+   ./packaging/build-msix.ps1 -IdentityName "<Identity Name>" -Publisher "<CN=...>" -PublisherDisplayName "<Publisher display name>" -DisplayName "<reserved name>"
+   ```
+
+   The `.msix` is written to `%TEMP%\glass-msix`. Leave it unsigned: the Store
+   signs it.
+4. In the submission, upload the `.msix` under **Packages**. Under
+   **Submission options**, explain the restricted `runFullTrust` capability:
+   Glass is a desktop (Win32) app built in Rust, and the capability lets it run as
+   one. Give the privacy policy URL
+   `https://danny19862025.github.io/glass-dashboard/privacy.html` in
+   **Properties**, and add screenshots from `docs/screenshots`.
+
+The version comes from `Cargo.toml`, so raise it there before each new submission.
+The Store logos in `packaging/Assets` are drawn by
+`python tools/make_icon.py --store packaging/Assets`.
 
 ## Troubleshooting
 

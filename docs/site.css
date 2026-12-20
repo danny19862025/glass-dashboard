@@ -148,6 +148,18 @@ code { font: 500 0.92em/1 ui-monospace, "Cascadia Mono", Consolas, monospace; co
 .foot p a { color: var(--ink-2); }
 .foot nav { display: flex; gap: 24px; margin-left: auto; }
 
+/* Privacy policy page: one readable column. */
+.policy { max-width: 760px; margin: 0 auto; padding: clamp(56px, 8vw, 96px) var(--gut) var(--sec); display: flex; flex-direction: column; gap: 18px; }
+.policy h1 { font-size: clamp(40px, 5vw, 64px); }
+.policy h2 { font-size: clamp(22px, 2vw, 28px); letter-spacing: -0.015em; margin-top: 28px; }
+.policy .lead { font-size: var(--t-lead); color: var(--ink-3); }
+.policy ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; color: var(--ink-2); }
+.policy strong { color: var(--ink); font-weight: 600; }
+.policy a { color: var(--accent); text-underline-offset: 3px; }
+.policy table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.policy th, .policy td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-bottom: 1px solid var(--hair); color: var(--ink-2); }
+.policy th { font-weight: 500; color: var(--ink); }
+
 /* Motion. One curve throughout; nothing loops. Hidden states apply only when
    the script has marked the page (html.js), so it reads fine without it. */
 @keyframes rise { from { opacity: 0; transform: translateY(32px); } }
