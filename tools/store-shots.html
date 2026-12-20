@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Store screenshot</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500&family=Schibsted+Grotesk:wght@400;500&display=block">
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0e1824; }
+  .wall { position: absolute; inset: -80px; background-size: cover; background-position: center; filter: blur(48px) saturate(1.1); }
+  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14, 24, 36, 0.92) 0%, rgba(14, 24, 36, 0.7) 42%, rgba(14, 24, 36, 0.25) 100%); }
+  .frame { position: relative; height: 100%; display: grid; grid-template-columns: 680px 1fr; align-items: center; gap: 64px; padding: 0 160px; box-sizing: border-box; }
+  .copy { display: flex; flex-direction: column; gap: 28px; }
+  .mark { display: flex; align-items: center; gap: 14px; font: 500 30px/1 "Schibsted Grotesk", "Segoe UI", sans-serif; color: #eef4fa; letter-spacing: -0.02em; }
+  .mark svg { width: 38px; height: 38px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  h1 { margin: 0; font: 400 76px/1.02 "Schibsted Grotesk", "Segoe UI", sans-serif; letter-spacing: -0.035em; color: #eef4fa; }
+  p { margin: 0; font: 400 30px/1.45 "Atkinson Hyperlegible Next", "Segoe UI", sans-serif; color: #c5d2df; max-width: 660px; }
+  .shots { display: flex; gap: 24px; justify-content: center; align-items: center; }
+  .shots img { display: block; height: 840px; border-radius: 30px; box-shadow: 0 0 0 1px rgba(214, 230, 250, 0.18), 0 40px 90px -30px rgba(0, 0, 0, 0.75); }
+  .shots img.wide { height: auto; width: 840px; }
+</style>
+</head>
+<body>
+<div class="wall" id="wall"></div>
+<div class="shade"></div>
+<div class="frame">
+  <div class="copy">
+    <div class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7.5h12M6 12h12M6 16.5h12"/></svg>Glass Dashboard</div>
+    <h1 id="title"></h1>
+    <p id="text"></p>
+  </div>
+  <div class="shots" id="shots"></div>
+</div>
+<script>
+  const SHOTS = {
+    home: ["Your desk, folded into a pane of glass.", "A sidebar that floats over your wallpaper. Open it for your day at a glance, then fold it back into a slim pill.", ["sidebar", "home"]],
+    focus: ["Focus without the noise.", "Pick 15, 25 or 50 minutes. The other sections step aside, a chime marks the end and a break starts on its own.", ["focus"]],
+    tasks: ["Tasks and notes, one click away.", "Add, tick off and search. A dot on the sidebar shows when something is still open.", ["tasks"]],
+    calendar: ["Your calendars, side by side.", "Paste the iCal link from Google, iCloud or Outlook. Repeating events included.", ["calendar"]],
+    weather: ["Weather for the places you care about.", "A 5-day forecast for your city and current weather for five more, in °C or °F.", ["weather"]],
+    ai: ["Back to your AI chats.", "Open Claude, Gemini or ChatGPT, pin the chats you return to and see your latest ones.", ["ai"]],
+    messages: ["Messages without switching apps.", "WhatsApp, Telegram, Phone Link and Google Messages. Write a quick message and send it from WhatsApp.", ["messages"]],
+    mail: ["Your newest email at a glance.", "The 10 newest emails from Gmail, iCloud, Yahoo or any IMAP inbox, read-only.", ["mail"]],
+    music: ["Control whatever is playing.", "Play and pause, skip, scrub, set the volume and follow timed lyrics.", ["music"]],
+    layouts: ["Left, right, top or bottom.", "Stand it against either edge or turn it into a bar. Glass remembers where you left it.", ["horizontal"]],
+  };
+  const [title, text, images] = SHOTS[location.hash.slice(1)] || SHOTS.home;
+  document.getElementById("title").textContent = title;
+  document.getElementById("text").textContent = text;
+  const shots = document.getElementById("shots");
+  for (const name of images) {
+    const img = document.createElement("img");
+    img.src = `../docs/screenshots/${name}.jpg`;
+    img.alt = "";
+    if (name === "horizontal") img.className = "wide";
+    shots.append(img);
+  }
+  document.getElementById("wall").style.backgroundImage = `url(../docs/screenshots/${images[images.length - 1]}.jpg)`;
+</script>
+</body>
+</html>
