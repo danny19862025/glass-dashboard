@@ -150,3 +150,18 @@ tabs.forEach((tab, i) => {
     show(target);
   });
 });
+
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const target = document.getElementById(btn.dataset.copy);
+    if (!target) return;
+    try {
+      await navigator.clipboard.writeText(target.textContent.trim());
+      const prev = btn.textContent;
+      btn.textContent = "Copied";
+      setTimeout(() => { btn.textContent = prev; }, 1600);
+    } catch {
+      btn.textContent = "Select & copy";
+    }
+  });
+});

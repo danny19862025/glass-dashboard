@@ -12,10 +12,14 @@ everything you enter is saved on your own computer.
 </p>
 
 <p align="center">
+  <a href="https://apps.microsoft.com/detail/9nms9j2tm27t?ocid=webpdpshare"><strong>Microsoft Store</strong></a>
+  &nbsp;·&nbsp;
   <a href="https://github.com/danny19862025/glass-dashboard/releases/latest"><strong>Download Glass.exe</strong></a>
   &nbsp;·&nbsp;
+  <a href="#linux-test-install"><strong>Linux (test install)</strong></a>
+  &nbsp;·&nbsp;
   <a href="https://danny19862025.github.io/glass-dashboard/"><img src="docs/icon.png" alt="" width="18" height="18" align="center"> Website</a>
-  &nbsp;·&nbsp; Windows 10 / 11, 64-bit &nbsp;·&nbsp; 9 MB, no installer
+  &nbsp;·&nbsp; Windows 10 / 11 &amp; Linux (test)
 </p>
 
 <p align="center">
@@ -25,6 +29,8 @@ everything you enter is saved on your own computer.
 ## Contents
 
 - [Install](#install)
+  - [Windows](#windows)
+  - [Linux (test install)](#linux-test-install)
 - [Using the widget](#using-the-widget)
 - [Sections](#sections)
 - [Settings](#settings)
@@ -35,6 +41,12 @@ everything you enter is saved on your own computer.
 - [Troubleshooting](#troubleshooting)
 
 ## Install
+
+### Windows
+
+**Microsoft Store (recommended):** install Glass directly from the [Microsoft Store](https://apps.microsoft.com/detail/9nms9j2tm27t?ocid=webpdpshare) for automatic updates and no SmartScreen prompt.
+
+**Standalone exe (9 MB, no installer):**
 
 1. Download **Glass.exe** from the [latest release](https://github.com/danny19862025/glass-dashboard/releases/latest).
 2. Make a folder for it that you will keep, such as `Documents\Glass`, and move
@@ -58,6 +70,57 @@ one, and open it again. Your data stays in the same folder.
 
 **Uninstalling:** turn off **Open when I sign in** in Settings, close Glass, and
 delete its folder.
+
+### Linux (test install)
+
+An experimental Linux build is available on the
+[`linux-test-install`](https://github.com/danny19862025/glass-dashboard/tree/linux-test-install)
+branch. It compiles from source and installs the binary (`~/.local/bin/glass-dashboard`),
+app icon, and desktop launcher entry.
+
+**1. Install build dependencies** (plus [Rust](https://rustup.rs/) if you don't have `cargo`):
+
+```bash
+# Debian / Ubuntu
+sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libssl-dev
+
+# Fedora
+sudo dnf install gcc pkgconf-pkg-config gtk3-devel webkit2gtk4.1-devel openssl-devel
+
+# Arch / CachyOS
+sudo pacman -S base-devel pkgconf gtk3 webkit2gtk-4.1 openssl
+
+# openSUSE
+sudo zypper install gcc pkg-config gtk3-devel webkit2gtk3-devel libopenssl-devel
+```
+
+**2. Run the Linux test installer:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/danny19862025/glass-dashboard/linux-test-install/packaging/install-linux.sh | bash
+```
+
+Or clone the branch and run the script locally:
+
+```bash
+git clone -b linux-test-install https://github.com/danny19862025/glass-dashboard.git
+cd glass-dashboard
+./packaging/install-linux.sh
+```
+
+Launch Glass from your application menu or run `glass-dashboard` in a terminal.
+On Linux, your data is saved in `~/.local/share/glass/` (`dashboard.json` and `widget.json`).
+
+> **Note:** This is a Linux test build. Tasks, notes, focus timer, calendar,
+> weather, AI shortcuts, and message links work, while Windows-only integrations
+> (system media controls, Windows notifications, Credential Manager, and startup
+> registry) are not wired up on Linux yet.
+
+**Uninstalling on Linux:**
+
+```bash
+./packaging/uninstall-linux.sh
+```
 
 ## Using the widget
 

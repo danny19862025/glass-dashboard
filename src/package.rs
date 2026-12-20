@@ -12,11 +12,24 @@ pub fn is_packaged() -> bool {
     *PACKAGED.get_or_init(platform::has_package_identity)
 }
 
-/// `%LOCALAPPDATA%\Glass`, created if missing.
+/// `%LOCALAPPDATA%\Glass` on Windows, or `$XDG_DATA_HOME/glass` (`~/.local/share/glass`) on Linux, created if missing.
+#[cfg(windows)]
 pub fn app_dir() -> io::Result<PathBuf> {
     let base = std::env::var_os("LOCALAPPDATA")
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "LOCALAPPDATA is not set"))?;
     let dir = PathBuf::from(base).join("Glass");
+    std::fs::create_dir_all(&dir)?;
+    Ok(dir)
+}
+
+#[cfg(not(windows))]
+pub fn app_dir() -> io::Result<PathBuf> {
+    let base = std::env::var_os("XDG_DATA_HOME")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local").join("share")))
+        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "HOME is not set"))?;
+    let dir = base.join("glass");
     std::fs::create_dir_all(&dir)?;
     Ok(dir)
 }
@@ -46,9 +59,16 @@ pub fn data_path() -> io::Result<PathBuf> {
     if is_packaged() {
         return Ok(app_dir()?.join("dashboard.json"));
     }
-    let exe = std::env::current_exe()?;
-    let dir = exe.parent().map(PathBuf::from).unwrap_or_default();
-    Ok(dir.join("dashboard.json"))
+    #[cfg(target_os = "linux")]
+    {
+        return Ok(app_dir()?.join("dashboard.json"));
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let exe = std::env::current_exe()?;
+        let dir = exe.parent().map(PathBuf::from).unwrap_or_default();
+        Ok(dir.join("dashboard.json"))
+    }
 }
 
 #[cfg(windows)]
