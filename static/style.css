@@ -41,13 +41,17 @@ input, textarea, .note .text, .task .title { user-select: text; }
 
 /* minmax(0, 1fr): a long list must scroll inside its section, not stretch the widget past its window. */
 .widget { height: 100%; display: grid; grid-template-columns: var(--rail) 12px 1fr; grid-template-rows: minmax(0, 1fr); }
-body:not(.open) .widget { grid-template-columns: var(--rail); }
+body:not(.open):not(.fixed) .widget { grid-template-columns: var(--rail); }
 body:not(.open) .gap, body:not(.open) .content { display: none; }
 /* Right-edge layout only while open: left active after closing, it would
    squeeze the sidebar into a too-narrow first column. */
-body.open.rail-right .widget { grid-template-columns: 1fr 12px var(--rail); }
+body.open.rail-right:not(.fixed) .widget { grid-template-columns: 1fr 12px var(--rail); }
 body.open.rail-right .rail { order: 3; }
 body.open.rail-right .gap { order: 2; }
+/* While the window is resizing, a folded sidebar on the right-hand side hugs the
+   window's right (or bottom) edge, which is the edge that stays put on screen. */
+body.rail-right:not(.open):not(.fixed) .widget { justify-content: end; }
+body.horizontal.rail-right:not(.open):not(.fixed) .widget { justify-content: stretch; align-content: end; }
 
 /* Sidebar */
 .rail { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 0;
@@ -106,9 +110,9 @@ body.rail-right .content { animation-name: panel-in-right; }
 
 /* Horizontal bar: the sidebar runs along the screen edge and the panel, 400px
    wide and centred on it, opens below (or, flipped, above). */
-body.horizontal .widget { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--rail) 12px minmax(0, 1fr); }
-body.horizontal:not(.open) .widget { grid-template-rows: var(--rail); }
-body.horizontal.open.rail-right .widget { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 12px var(--rail); }
+body.horizontal:not(.fixed) .widget { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--rail) 12px minmax(0, 1fr); }
+body.horizontal:not(.open):not(.fixed) .widget { grid-template-rows: var(--rail); }
+body.horizontal.open.rail-right:not(.fixed) .widget { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 12px var(--rail); }
 body.horizontal .rail { flex-direction: row; padding: 0 16px; }
 body.horizontal .brand-wrap { margin: 0 4px 0 0; }
 body.horizontal .divider { width: 1px; height: 32px; margin: 0 2px; }
@@ -356,3 +360,16 @@ button:disabled { opacity: 0.5; cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, .view, .content { transition: none !important; animation: none !important; }
 }
+
+/* Linux: the window never moves or resizes. The sidebar sits in the middle
+   with room for the panel on either side; the shell makes the empty room
+   click-through, so opening and closing is just this layout change. */
+body.fixed .widget { grid-template-columns: 340px 12px var(--rail) 12px 340px; grid-template-rows: minmax(0, 1fr); }
+body.fixed .gap { display: none; }
+body.fixed .rail { grid-column: 3; grid-row: 1; }
+body.fixed .content { grid-column: 5; grid-row: 1; }
+body.fixed.rail-right .content { grid-column: 1; }
+body.fixed.horizontal .widget { grid-template-columns: minmax(0, 1fr); grid-template-rows: 640px 12px var(--rail) 12px 640px; }
+body.fixed.horizontal .rail { grid-column: 1; grid-row: 3; }
+body.fixed.horizontal .content { grid-column: 1; grid-row: 5; }
+body.fixed.horizontal.rail-right .content { grid-row: 1; }

@@ -139,11 +139,56 @@ pub fn without_shape(window: &Window, layout: &Layout, f: impl FnOnce()) {
     apply(window, layout, None);
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+pub fn apply(window: &Window, layout: &Layout, to: Option<PhysicalPosition<i32>>) {
+    use gtk::cairo::{RectangleInt, Region};
+    use gtk::prelude::{GtkWindowExt, WidgetExt};
+    use tao::platform::unix::WindowExtUnix;
+
+    let (width, height) = layout.size();
+    let (w, h) = (width.round() as i32, height.round() as i32);
+    let gtk_win = window.gtk_window();
+    let scale = window.scale_factor();
+
+    gtk_win.set_size_request(w, h);
+    if let Some(pos) = to {
+        let x = (pos.x as f64 / scale).round() as i32;
+        let y = (pos.y as f64 / scale).round() as i32;
+        gtk_win.move_(x, y);
+    }
+    gtk_win.resize(w, h);
+
+    // Only the sidebar and the open panel take clicks; the rest of the
+    // transparent window passes them through to whatever is behind it.
+    if !gtk_win.is_realized() {
+        gtk_win.realize();
+    }
+    let Some(gdk_win) = gtk_win.window() else { return };
+    let rect = |r: Rect| RectangleInt::new(r.x.round() as i32, r.y.round() as i32, r.w.round() as i32, r.h.round() as i32);
+    let region = Region::create_rectangle(&rect(layout.rail()));
+    if let Some(panel) = layout.panel() {
+        if let Err(e) = region.union_rectangle(&rect(panel)) {
+            eprintln!("could not add the panel to the click area: {e}");
+        }
+    }
+    gdk_win.input_shape_combine_region(&region, 0, 0);
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 pub fn apply(window: &Window, layout: &Layout, to: Option<PhysicalPosition<i32>>) {
     let (width, height) = layout.size();
-    if let Some(pos) = to {
-        window.set_outer_position(pos);
+    let size = tao::dpi::LogicalSize::new(width, height);
+    if layout.open {
+        if let Some(pos) = to {
+            window.set_outer_position(pos);
+        }
+        window.set_inner_size(size);
+    } else {
+        // Shrink before moving when closing so the window never extends off-screen
+        // and gets clamped back by the window manager.
+        window.set_inner_size(size);
+        if let Some(pos) = to {
+            window.set_outer_position(pos);
+        }
     }
-    window.set_inner_size(tao::dpi::LogicalSize::new(width, height));
 }

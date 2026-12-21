@@ -30,9 +30,15 @@ function toggleView(name) {
 
 function collapse() {
   currentView = null;
-  window.glassLayout(false, document.body.classList.contains("rail-right"));
-  sendShell("collapse");
+  if (window.ipc) sendShell("collapse");
+  else window.glassLayout(false, document.body.classList.contains("rail-right"));
 }
+
+// Pins the folded sidebar to the right (or bottom) edge of the window before
+// the shell grows it, so the sidebar stays put on screen while the panel opens.
+window.glassSide = (flipped) => {
+  document.body.classList.toggle("rail-right", flipped);
+};
 
 // flipped: the panel sits left of a vertical sidebar, or above a horizontal bar.
 // horizontal is left out when only the panel opens or closes.
@@ -156,6 +162,7 @@ function bindLayoutToggle(shell) {
 
 function bindShell() {
   const shell = window.__glass || {};
+  document.body.classList.toggle("fixed", Boolean(shell.fixed));
   bindStartup(shell);
   bindLayoutToggle(shell);
 

@@ -92,13 +92,13 @@ impl WidgetEvent {
 /// the sidebar's new position.
 fn reorient(window: &Window, webview: &wry::WebView, layout: &mut Layout, to: Orientation) -> Option<tao::dpi::PhysicalPosition<i32>> {
     let was_open = layout.open;
-    let rail = window.outer_position().ok().map(|pos| layout.rail_position(window, pos));
+    let rail = widget::window_position(window).map(|pos| layout.rail_position(window, pos));
     layout.open = false;
     layout.orientation = to;
     let rail = rail.map(|pos| widget::fit_on_monitor(window, layout, pos));
-    shape::apply(window, layout, rail);
+    shape::apply(window, layout, rail.map(|r| layout.window_for_rail(window, r)));
     if was_open {
-        let moved = layout.open(window);
+        let moved = layout.open_at(window, rail);
         shape::apply(window, layout, moved);
     }
     tell_page(webview, layout);
@@ -154,6 +154,14 @@ fn shell_open(url: &str) {
     }
 }
 
+/// Tells the page which edge the sidebar hugs, without opening the panel yet.
+fn side_page(webview: &wry::WebView, layout: &Layout) {
+    let script = format!("window.glassSide && window.glassSide({});", layout.flipped);
+    if let Err(e) = webview.evaluate_script(&script) {
+        eprintln!("could not update the page side: {e}");
+    }
+}
+
 fn tell_page(webview: &wry::WebView, layout: &Layout) {
     if let Err(e) = webview.evaluate_script(&layout.script()) {
         eprintln!("could not update the page layout: {e}");
@@ -161,6 +169,15 @@ fn tell_page(webview: &wry::WebView, layout: &Layout) {
 }
 
 fn main() -> wry::Result<()> {
+    // Wayland hides global window coordinates and ignores set_outer_position(),
+    // so the widget cannot remember its spot, anchor the rail when opening, or
+    // tell which side of the screen it sits on. Prefer X11/XWayland when
+    // available unless the user explicitly chose a GDK backend.
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("GDK_BACKEND").is_none() && std::env::var_os("DISPLAY").is_some() {
+        std::env::set_var("GDK_BACKEND", "x11");
+    }
+
     let data_file = package::data_path();
     let placement_file = data_file
         .as_ref()
@@ -197,7 +214,11 @@ fn main() -> wry::Result<()> {
         let icon = tao::window::Icon::from_resource(1, None).map_err(|e| eprintln!("could not load the app icon: {e}")).ok();
         builder.with_undecorated_shadow(false).with_window_icon(icon)
     };
-    let mut layout = Layout { orientation: placement.orientation, ..Layout::default() };
+    let mut layout = Layout {
+        orientation: placement.orientation,
+        fixed: cfg!(target_os = "linux"),
+        ..Layout::default()
+    };
     let (width, height) = layout.size();
     let window = builder
         .with_title("Glass")
@@ -215,7 +236,8 @@ fn main() -> wry::Result<()> {
         .filter(|&pos| widget::is_visible(&window, pos))
         .or_else(|| widget::default_position(&window, &layout));
     if let Some(pos) = start {
-        window.set_outer_position(widget::fit_on_monitor(&window, &layout, pos));
+        let rail = widget::fit_on_monitor(&window, &layout, pos);
+        window.set_outer_position(layout.window_for_rail(&window, rail));
     }
     set_layer(&window, placement.on_top);
 
@@ -243,11 +265,12 @@ fn main() -> wry::Result<()> {
         .with_custom_protocol(String::from("app"), protocol)
         .with_ipc_handler(ipc)
         .with_initialization_script(format!(
-            "window.__glass = {{ onTop: {}, tint: {}, startup: {}, horizontal: {} }};",
+            "window.__glass = {{ onTop: {}, tint: {}, startup: {}, horizontal: {}, fixed: {} }};",
             placement.on_top,
             placement.tint,
             startup::is_on(),
-            layout.horizontal()
+            layout.horizontal(),
+            layout.fixed
         ))
         .with_transparent(true)
         .with_background_color((0, 0, 0, 0))
@@ -294,15 +317,19 @@ fn main() -> wry::Result<()> {
                 placement.save(&placement_file);
             }
             Event::UserEvent(WidgetEvent::Close) => close = true,
+            // The page pins the sidebar to the side it stays on *before* the
+            // window grows or shrinks, so the sidebar never slides across the
+            // window while the new size and the new layout arrive one by one.
             Event::UserEvent(WidgetEvent::Open) => {
                 let to = layout.open(&window);
+                side_page(&webview, &layout);
                 shape::apply(&window, &layout, to);
                 tell_page(&webview, &layout);
             }
             Event::UserEvent(WidgetEvent::Collapse) => {
                 let to = layout.close(&window);
-                shape::apply(&window, &layout, to);
                 tell_page(&webview, &layout);
+                shape::apply(&window, &layout, to);
             }
             // The page draws the tint itself; the shell only remembers it.
             Event::UserEvent(WidgetEvent::Tint(tint)) => {
@@ -319,8 +346,10 @@ fn main() -> wry::Result<()> {
             },
             Event::UserEvent(WidgetEvent::Media(command)) => player.send(command),
             Event::WindowEvent { event: WindowEvent::Moved(pos), .. } => {
-                placement.remember(layout.rail_position(&window, pos));
-                save_at = settle();
+                if !widget::is_wayland(&window) {
+                    placement.remember(layout.rail_position(&window, pos));
+                    save_at = settle();
+                }
             }
             Event::WindowEvent {
                 event: WindowEvent::ScaleFactorChanged { scale_factor, new_inner_size },

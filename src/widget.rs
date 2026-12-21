@@ -69,21 +69,55 @@ pub fn is_visible(window: &Window, pos: PhysicalPosition<i32>) -> bool {
 pub fn default_position(window: &Window, layout: &Layout) -> Option<PhysicalPosition<i32>> {
     let monitor = window.primary_monitor().or_else(|| window.current_monitor())?;
     let margin = (24.0 * monitor.scale_factor()) as i32;
-    let width = (layout.size().0 * monitor.scale_factor()).round() as i32;
+    let width = (layout.rail().w * monitor.scale_factor()).round() as i32;
     Some(PhysicalPosition::new(
         monitor.position().x + monitor.size().width as i32 - width - margin,
         monitor.position().y + margin,
     ))
 }
 
-/// Moves `pos` just enough that the folded widget fits in the usable part of
+/// True when running natively on Wayland, where clients cannot read or set
+/// global window coordinates.
+#[cfg(target_os = "linux")]
+pub fn is_wayland(window: &Window) -> bool {
+    use gdk::prelude::DisplayExtManual;
+    use gtk::prelude::WidgetExt;
+    use tao::platform::unix::WindowExtUnix;
+    window.gtk_window().display().backend().is_wayland()
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn is_wayland(_window: &Window) -> bool {
+    false
+}
+
+/// Current top-left corner of the window in physical pixels.
+/// On Linux/X11, reads directly from GTK so it is never stale after a move.
+#[cfg(target_os = "linux")]
+pub fn window_position(window: &Window) -> Option<PhysicalPosition<i32>> {
+    use gtk::prelude::GtkWindowExt;
+    use tao::platform::unix::WindowExtUnix;
+    let (x, y) = window.gtk_window().position();
+    let scale = window.scale_factor();
+    Some(PhysicalPosition::new(
+        (x as f64 * scale).round() as i32,
+        (y as f64 * scale).round() as i32,
+    ))
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn window_position(window: &Window) -> Option<PhysicalPosition<i32>> {
+    window.outer_position().ok()
+}
+
+/// Moves the sidebar's corner `pos` just enough that the sidebar fits in the usable part of
 /// the monitor it is on (clear of the taskbar), e.g. after turning a sidebar
 /// at the screen edge into a long bar.
 pub fn fit_on_monitor(window: &Window, layout: &Layout, pos: PhysicalPosition<i32>) -> PhysicalPosition<i32> {
-    let Some((left, top, right, bottom)) = work_area(pos) else { return pos };
+    let Some((left, top, right, bottom)) = work_area(window, pos) else { return pos };
     let scale = window.scale_factor();
-    let (w, h) = layout.size();
-    let (w, h) = ((w * scale).round() as i32, (h * scale).round() as i32);
+    let rail = layout.rail();
+    let (w, h) = ((rail.w * scale).round() as i32, (rail.h * scale).round() as i32);
     let max_x = (right - w).max(left);
     let max_y = (bottom - h).max(top);
     PhysicalPosition::new(pos.x.clamp(left, max_x), pos.y.clamp(top, max_y))
@@ -92,7 +126,7 @@ pub fn fit_on_monitor(window: &Window, layout: &Layout, pos: PhysicalPosition<i3
 /// Left, top, right and bottom of the work area (the monitor minus the
 /// taskbar) of the monitor nearest to `pos`.
 #[cfg(windows)]
-fn work_area(pos: PhysicalPosition<i32>) -> Option<(i32, i32, i32, i32)> {
+fn work_area(_window: &Window, pos: PhysicalPosition<i32>) -> Option<(i32, i32, i32, i32)> {
     use windows_sys::Win32::Foundation::POINT;
     use windows_sys::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromPoint, MONITORINFO, MONITOR_DEFAULTTONEAREST};
     // SAFETY: MONITORINFO is plain data; cbSize is set before the call reads it.
@@ -108,8 +142,31 @@ fn work_area(pos: PhysicalPosition<i32>) -> Option<(i32, i32, i32, i32)> {
     }
 }
 
-#[cfg(not(windows))]
-fn work_area(_pos: PhysicalPosition<i32>) -> Option<(i32, i32, i32, i32)> {
+#[cfg(target_os = "linux")]
+fn work_area(window: &Window, pos: PhysicalPosition<i32>) -> Option<(i32, i32, i32, i32)> {
+    use gdk::prelude::MonitorExt;
+    use gtk::prelude::WidgetExt;
+    use tao::platform::unix::WindowExtUnix;
+    if is_wayland(window) {
+        return None;
+    }
+    let display = window.gtk_window().display();
+    let scale = window.scale_factor();
+    let lx = (pos.x as f64 / scale).round() as i32;
+    let ly = (pos.y as f64 / scale).round() as i32;
+    let monitor = display.monitor_at_point(lx, ly).or_else(|| display.primary_monitor())?;
+    let wa = monitor.workarea();
+    let s = monitor.scale_factor();
+    Some((
+        wa.x() * s,
+        wa.y() * s,
+        (wa.x() + wa.width()) * s,
+        (wa.y() + wa.height()) * s,
+    ))
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
+fn work_area(_window: &Window, _pos: PhysicalPosition<i32>) -> Option<(i32, i32, i32, i32)> {
     None
 }
 
@@ -143,11 +200,17 @@ pub struct Rect {
 /// keeps its place on screen; the panel opens toward the middle of the monitor
 /// so it never spills off the edge. `flipped` puts the panel left of a
 /// vertical sidebar, or above a horizontal bar.
+///
+/// `fixed` (Linux) keeps the window one size with the sidebar in the middle and
+/// room for the panel on both sides; empty parts are click-through. Opening and
+/// closing then never move or resize the window, which X11 window managers and
+/// the web view would otherwise redraw a frame apart, making the sidebar jump.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Layout {
     pub open: bool,
     pub flipped: bool,
     pub orientation: Orientation,
+    pub fixed: bool,
 }
 
 // Opening and closing only work out where the window goes; `shape::apply`
@@ -160,6 +223,13 @@ impl Layout {
     /// The window's size in logical pixels.
     pub fn size(&self) -> (f64, f64) {
         let (thick, long) = (RAIL_WIDTH, RAIL_LENGTH);
+        if self.fixed {
+            return if self.horizontal() {
+                (long, thick + 2.0 * (PANEL_GAP + BAR_PANEL.1))
+            } else {
+                (thick + 2.0 * (PANEL_GAP + SIDE_PANEL.0), long)
+            };
+        }
         match (self.horizontal(), self.open) {
             (false, false) => (thick, long),
             (false, true) => (thick + PANEL_GAP + SIDE_PANEL.0, long),
@@ -170,6 +240,13 @@ impl Layout {
 
     pub fn rail(&self) -> Rect {
         let (w, h) = self.size();
+        if self.fixed {
+            return if self.horizontal() {
+                Rect { x: 0.0, y: BAR_PANEL.1 + PANEL_GAP, w, h: RAIL_WIDTH }
+            } else {
+                Rect { x: SIDE_PANEL.0 + PANEL_GAP, y: 0.0, w: RAIL_WIDTH, h }
+            };
+        }
         match (self.horizontal(), self.open && self.flipped) {
             (false, false) => Rect { x: 0.0, y: 0.0, w: RAIL_WIDTH, h },
             (false, true) => Rect { x: w - RAIL_WIDTH, y: 0.0, w: RAIL_WIDTH, h },
@@ -182,13 +259,15 @@ impl Layout {
         if !self.open {
             return None;
         }
-        let gap = RAIL_WIDTH + PANEL_GAP;
+        let rail = self.rail();
+        // The panel starts this far past the sidebar's leading edge.
+        let after = RAIL_WIDTH + PANEL_GAP;
         Some(match (self.horizontal(), self.flipped) {
-            (false, false) => Rect { x: gap, y: 0.0, w: SIDE_PANEL.0, h: SIDE_PANEL.1 },
-            (false, true) => Rect { x: 0.0, y: 0.0, w: SIDE_PANEL.0, h: SIDE_PANEL.1 },
+            (false, false) => Rect { x: rail.x + after, y: 0.0, w: SIDE_PANEL.0, h: SIDE_PANEL.1 },
+            (false, true) => Rect { x: rail.x - PANEL_GAP - SIDE_PANEL.0, y: 0.0, w: SIDE_PANEL.0, h: SIDE_PANEL.1 },
             (true, flipped) => Rect {
                 x: (RAIL_LENGTH - BAR_PANEL.0) / 2.0,
-                y: if flipped { 0.0 } else { gap },
+                y: if flipped { rail.y - PANEL_GAP - BAR_PANEL.1 } else { rail.y + after },
                 w: BAR_PANEL.0,
                 h: BAR_PANEL.1,
             },
@@ -203,14 +282,22 @@ impl Layout {
 
     /// Opens the panel and returns the window's new top-left corner.
     pub fn open(&mut self, window: &Window) -> Option<PhysicalPosition<i32>> {
+        let rail = window_position(window).map(|pos| self.rail_position(window, pos));
+        self.open_at(window, rail)
+    }
+
+    /// Opens the panel beside a sidebar whose top-left corner is `rail`.
+    pub fn open_at(&mut self, window: &Window, rail: Option<PhysicalPosition<i32>>) -> Option<PhysicalPosition<i32>> {
         if self.open {
             return None;
         }
-        self.flipped = past_middle(window, self.horizontal());
+        let rail = rail?;
+        self.flipped = past_middle(window, self.horizontal(), rail);
         self.open = true;
-        let pos = window.outer_position().ok()?;
-        let (dx, dy) = self.rail_offset(window.scale_factor());
-        Some(PhysicalPosition::new(pos.x - dx, pos.y - dy))
+        if self.fixed {
+            return None;
+        }
+        Some(self.window_for_rail(window, rail))
     }
 
     /// Folds the panel away and returns the window's new top-left corner.
@@ -218,10 +305,13 @@ impl Layout {
         if !self.open {
             return None;
         }
-        let pos = window.outer_position().ok()?;
+        let pos = window_position(window)?;
         let rail = self.rail_position(window, pos);
         self.open = false;
-        Some(rail)
+        if self.fixed {
+            return None;
+        }
+        Some(self.window_for_rail(window, rail))
     }
 
     /// Where the sidebar itself is, given the window's position. This is what
@@ -229,6 +319,12 @@ impl Layout {
     pub fn rail_position(&self, window: &Window, pos: PhysicalPosition<i32>) -> PhysicalPosition<i32> {
         let (dx, dy) = self.rail_offset(window.scale_factor());
         PhysicalPosition::new(pos.x + dx, pos.y + dy)
+    }
+
+    /// The window's top-left corner that puts the sidebar at `rail`.
+    pub fn window_for_rail(&self, window: &Window, rail: PhysicalPosition<i32>) -> PhysicalPosition<i32> {
+        let (dx, dy) = self.rail_offset(window.scale_factor());
+        PhysicalPosition::new(rail.x - dx, rail.y - dy)
     }
 
     /// Script that tells the page how to lay itself out.
@@ -244,15 +340,20 @@ impl Layout {
 
 /// True when the widget's centre is past the middle of its monitor: to the
 /// right for a vertical sidebar, below it for a horizontal bar.
-fn past_middle(window: &Window, horizontal: bool) -> bool {
-    let (Some(monitor), Ok(pos)) = (window.current_monitor(), window.outer_position()) else {
+fn past_middle(window: &Window, horizontal: bool, pos: PhysicalPosition<i32>) -> bool {
+    // Native Wayland cannot move windows to anchor a flipped rail, so keep the
+    // rail on the window's top-left edge to avoid jumping on click.
+    if is_wayland(window) {
+        return false;
+    }
+    let Some(monitor) = window.current_monitor() else {
         return false;
     };
-    let size = window.outer_size();
+    let rail_px = (RAIL_WIDTH * window.scale_factor()).round() as i32;
     if horizontal {
-        pos.y + size.height as i32 / 2 > monitor.position().y + monitor.size().height as i32 / 2
+        pos.y + rail_px / 2 > monitor.position().y + monitor.size().height as i32 / 2
     } else {
-        pos.x + size.width as i32 / 2 > monitor.position().x + monitor.size().width as i32 / 2
+        pos.x + rail_px / 2 > monitor.position().x + monitor.size().width as i32 / 2
     }
 }
 
@@ -261,7 +362,7 @@ mod tests {
     use super::{Layout, Orientation, Rect, RAIL_WIDTH};
 
     fn layout(orientation: Orientation, open: bool, flipped: bool) -> Layout {
-        Layout { open, flipped, orientation }
+        Layout { open, flipped, orientation, fixed: false }
     }
 
     #[test]
@@ -290,6 +391,26 @@ mod tests {
         let above = layout(Orientation::Horizontal, true, true);
         assert_eq!(above.rail().y, 736.0 - RAIL_WIDTH);
         assert_eq!(above.panel().map(|p| p.y), Some(0.0));
+    }
+
+    #[test]
+    fn fixed_window_keeps_the_sidebar_in_the_middle() {
+        let mut l = Layout { fixed: true, ..Layout::default() };
+        assert_eq!(l.size(), (788.0, 800.0));
+        assert_eq!(l.rail().x, 352.0);
+        assert!(l.panel().is_none());
+        l.open = true;
+        assert_eq!(l.rail().x, 352.0);
+        assert_eq!(l.panel().map(|p| p.x), Some(448.0));
+        l.flipped = true;
+        assert_eq!(l.rail().x, 352.0);
+        assert_eq!(l.panel().map(|p| p.x), Some(0.0));
+        l.orientation = Orientation::Horizontal;
+        assert_eq!(l.size(), (800.0, 1388.0));
+        assert_eq!(l.rail().y, 652.0);
+        assert_eq!(l.panel().map(|p| p.y), Some(0.0));
+        l.flipped = false;
+        assert_eq!(l.panel().map(|p| p.y), Some(748.0));
     }
 
     #[test]
