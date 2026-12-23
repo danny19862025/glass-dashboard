@@ -80,7 +80,7 @@ body.open.rail-right .gap { order: 2; }
 body.minimized .rail { justify-content: center; }
 body.minimized .rail > *:not(#minimize) { display: none; }
 body.minimized #minimize { width: 44px; height: 44px; border-radius: 50%; color: var(--text); }
-/* The arrow points down while the sidebar is open and up while minimized. */
+/* The arrow points up while the sidebar is open and down while minimized. */
 body.minimized #minimize .icon { width: 26px; height: 26px; stroke-width: 2.2; transform: rotate(180deg); }
 .rail-btn.active, #pin[aria-pressed="true"] { color: var(--text); }
 #pin[aria-pressed="true"] .icon { color: var(--accent); }
