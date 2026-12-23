@@ -171,6 +171,8 @@ On Linux, your data is saved in `~/.local/share/glass/` (`dashboard.json` and `w
   same icon again, or press **Esc**, to fold it back.
 - **Move:** drag the three lines at the top of the sidebar, or the greeting. Glass
   remembers where you left it.
+- **Minimize:** click the arrow under the three lines to shrink Glass to just that
+  button. Click it again to bring the sidebar back, or drag it to move Glass.
 - **Either side of the screen:** the panel always opens toward the middle, so the
   sidebar can sit against the left or right edge.
 - **Float on top:** the pin button keeps Glass above other windows. With it off,
