@@ -123,6 +123,9 @@ body.horizontal.open.rail-right:not(.fixed) .widget { grid-template-columns: min
 body.horizontal .rail { flex-direction: row; padding: 0 16px; }
 body.horizontal .brand-wrap { margin: 0 4px 0 0; }
 body.horizontal:not(.minimized) #minimize { width: 24px; height: 44px; }
+/* Along the bar the arrow points left while open and right while minimized. */
+body.horizontal #minimize .icon { transform: rotate(-90deg); }
+body.horizontal.minimized #minimize .icon { transform: rotate(90deg); }
 body.horizontal .divider { width: 1px; height: 32px; margin: 0 2px; }
 body.horizontal .avatar { margin: 0 0 0 4px; }
 body.horizontal .content { width: 400px; justify-self: center; animation-name: panel-in-down; }
