@@ -5,6 +5,8 @@
 // and the window controls simply do nothing.
 
 let currentView = null;
+// How far the pointer moves on the minimized button before a click becomes a drag.
+const DRAG_THRESHOLD_PX = 4;
 
 
 function sendShell(msg) {
@@ -25,7 +27,7 @@ function toggleView(name) {
   if (name === "search") $("search-input").focus();
   if (!wasClosed) return;
   if (window.ipc) sendShell("open");
-  else window.glassLayout(true, false);
+  else window.glassLayout(true, false, undefined, false);
 }
 
 function collapse() {
@@ -34,12 +36,28 @@ function collapse() {
   sendShell("collapse");
 }
 
+// Minimized, only the arrow button is left; clicking it again brings the sidebar back.
+function toggleMinimized() {
+  const minimized = !document.body.classList.contains("minimized");
+  window.glassLayout(false, document.body.classList.contains("rail-right"), undefined, minimized);
+  sendShell(minimized ? "minimize:on" : "minimize:off");
+}
+
+function setMinimized(minimized) {
+  document.body.classList.toggle("minimized", minimized);
+  const btn = $("minimize");
+  btn.title = minimized ? "Show Glass (drag to move)" : "Minimize";
+  btn.setAttribute("aria-label", minimized ? "Show Glass" : "Minimize");
+  btn.setAttribute("aria-expanded", String(!minimized));
+}
+
 // flipped: the panel sits left of a vertical sidebar, or above a horizontal bar.
-// horizontal is left out when only the panel opens or closes.
-window.glassLayout = (open, flipped, horizontal) => {
+// horizontal and minimized are left out when they stay as they are.
+window.glassLayout = (open, flipped, horizontal, minimized) => {
   document.body.classList.toggle("open", open);
   document.body.classList.toggle("rail-right", flipped);
   if (horizontal !== undefined) setOrientation(horizontal);
+  if (minimized !== undefined) setMinimized(minimized);
   if (!open) {
     currentView = null;
     showView(null);
@@ -154,6 +172,36 @@ function bindLayoutToggle(shell) {
   });
 }
 
+// Minimized, this button is all that shows, so it also moves the widget. The
+// drag only starts once the pointer has really moved, to leave clicks alone.
+function bindMinimize() {
+  const btn = $("minimize");
+  let pressed = null;
+  let dragged = false;
+  btn.addEventListener("mousedown", (e) => {
+    dragged = false;
+    if (e.button !== 0 || !document.body.classList.contains("minimized")) return;
+    pressed = { x: e.screenX, y: e.screenY };
+  });
+  window.addEventListener("mousemove", (e) => {
+    if (!pressed) return;
+    if (!(e.buttons & 1)) {
+      pressed = null;
+      return;
+    }
+    if (Math.hypot(e.screenX - pressed.x, e.screenY - pressed.y) < DRAG_THRESHOLD_PX) return;
+    pressed = null;
+    dragged = true;
+    sendShell("drag");
+  });
+  btn.addEventListener("click", (e) => {
+    pressed = null;
+    // detail is 0 for a keyboard press, which never follows a drag.
+    if (dragged && e.detail > 0) return;
+    toggleMinimized();
+  });
+}
+
 function bindShell() {
   const shell = window.__glass || {};
   bindStartup(shell);
@@ -171,6 +219,7 @@ function bindShell() {
   bindGlassSettings(shell);
   $("close").addEventListener("click", () => sendShell("close"));
 
+  bindMinimize();
   document.querySelectorAll("[data-drag]").forEach((region) => {
     region.addEventListener("mousedown", (e) => {
       if (e.button !== 0 || e.target.closest("button")) return;

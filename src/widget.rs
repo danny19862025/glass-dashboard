@@ -148,6 +148,8 @@ pub struct Layout {
     pub open: bool,
     pub flipped: bool,
     pub orientation: Orientation,
+    /// Only the minimize button shows. Never set while the panel is open.
+    pub minimized: bool,
 }
 
 // Opening and closing only work out where the window goes; `shape::apply`
@@ -160,6 +162,9 @@ impl Layout {
     /// The window's size in logical pixels.
     pub fn size(&self) -> (f64, f64) {
         let (thick, long) = (RAIL_WIDTH, RAIL_LENGTH);
+        if self.minimized {
+            return (thick, thick);
+        }
         match (self.horizontal(), self.open) {
             (false, false) => (thick, long),
             (false, true) => (thick + PANEL_GAP + SIDE_PANEL.0, long),
@@ -224,6 +229,22 @@ impl Layout {
         Some(rail)
     }
 
+    /// Shrinks the widget to its minimize button, folding the panel first, and
+    /// returns the window's new top-left corner.
+    pub fn minimize(&mut self, window: &Window) -> Option<PhysicalPosition<i32>> {
+        let to = self.close(window);
+        self.minimized = true;
+        to
+    }
+
+    /// Brings the full sidebar back. The button may have been dragged near a
+    /// screen edge, so the returned corner is moved to where the sidebar fits.
+    pub fn restore(&mut self, window: &Window) -> Option<PhysicalPosition<i32>> {
+        self.minimized = false;
+        let pos = window.outer_position().ok()?;
+        Some(fit_on_monitor(window, self, pos))
+    }
+
     /// Where the sidebar itself is, given the window's position. This is what
     /// gets saved, so the widget always reopens as a sidebar in the same spot.
     pub fn rail_position(&self, window: &Window, pos: PhysicalPosition<i32>) -> PhysicalPosition<i32> {
@@ -234,10 +255,11 @@ impl Layout {
     /// Script that tells the page how to lay itself out.
     pub fn script(&self) -> String {
         format!(
-            "window.glassLayout && window.glassLayout({}, {}, {});",
+            "window.glassLayout && window.glassLayout({}, {}, {}, {});",
             self.open,
             self.flipped,
-            self.horizontal()
+            self.horizontal(),
+            self.minimized
         )
     }
 }
@@ -261,7 +283,7 @@ mod tests {
     use super::{Layout, Orientation, Rect, RAIL_WIDTH};
 
     fn layout(orientation: Orientation, open: bool, flipped: bool) -> Layout {
-        Layout { open, flipped, orientation }
+        Layout { open, flipped, orientation, minimized: false }
     }
 
     #[test]
@@ -290,6 +312,16 @@ mod tests {
         let above = layout(Orientation::Horizontal, true, true);
         assert_eq!(above.rail().y, 736.0 - RAIL_WIDTH);
         assert_eq!(above.panel().map(|p| p.y), Some(0.0));
+    }
+
+    #[test]
+    fn minimized_widget_is_just_one_button() {
+        for orientation in [Orientation::Vertical, Orientation::Horizontal] {
+            let minimized = Layout { minimized: true, ..layout(orientation, false, true) };
+            assert_eq!(minimized.size(), (RAIL_WIDTH, RAIL_WIDTH));
+            assert_eq!(minimized.rail(), Rect { x: 0.0, y: 0.0, w: RAIL_WIDTH, h: RAIL_WIDTH });
+            assert!(minimized.panel().is_none());
+        }
     }
 
     #[test]
