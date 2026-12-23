@@ -40,6 +40,7 @@ enum WidgetEvent {
     Close,
     Open,
     Collapse,
+    Minimize(bool),
     Pin(bool),
     Tint(u8),
     OpenLink(String),
@@ -58,6 +59,8 @@ impl WidgetEvent {
             "close" => Some(Self::Close),
             "open" => Some(Self::Open),
             "collapse" => Some(Self::Collapse),
+            "minimize:on" => Some(Self::Minimize(true)),
+            "minimize:off" => Some(Self::Minimize(false)),
             "pin:on" => Some(Self::Pin(true)),
             "pin:off" => Some(Self::Pin(false)),
             "startup:on" => Some(Self::Startup(true)),
@@ -317,10 +320,20 @@ fn main() -> wry::Result<()> {
                 placement.save(&placement_file);
             }
             Event::UserEvent(WidgetEvent::Close) => close = true,
+            Event::UserEvent(WidgetEvent::Minimize(on)) if on != layout.minimized => {
+                let to = if on { layout.minimize(&window) } else { layout.restore(&window) };
+                shape::apply(&window, &layout, to);
+                tell_page(&webview, &layout);
+            }
             // The page pins the sidebar to the side it stays on *before* the
             // window grows or shrinks, so the sidebar never slides across the
             // window while the new size and the new layout arrive one by one.
             Event::UserEvent(WidgetEvent::Open) => {
+                // A finished focus session opens the panel even while minimized.
+                if layout.minimized {
+                    let to = layout.restore(&window);
+                    shape::apply(&window, &layout, to);
+                }
                 let to = layout.open(&window);
                 side_page(&webview, &layout);
                 shape::apply(&window, &layout, to);
@@ -396,6 +409,8 @@ mod tests {
 
     #[test]
     fn shell_settings_messages_are_exact() {
+        assert!(matches!(WidgetEvent::parse("minimize:on"), Some(WidgetEvent::Minimize(true))));
+        assert!(matches!(WidgetEvent::parse("minimize:off"), Some(WidgetEvent::Minimize(false))));
         assert!(matches!(WidgetEvent::parse("settings:notifications"), Some(WidgetEvent::NotificationSettings)));
         assert!(matches!(WidgetEvent::parse("startup:on"), Some(WidgetEvent::Startup(true))));
         assert!(WidgetEvent::parse("settings:ms-settings:privacy").is_none());

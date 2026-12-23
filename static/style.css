@@ -54,9 +54,8 @@ body.rail-right:not(.open):not(.fixed) .widget { justify-content: end; }
 body.horizontal.rail-right:not(.open):not(.fixed) .widget { justify-content: stretch; align-content: end; }
 
 /* Sidebar */
-.rail { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 0;
+.rail { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 16px 0;
   border-radius: 42px; background: var(--wash); border: 1px solid var(--edge); box-shadow: var(--shine); }
-.brand-wrap { margin-bottom: 4px; }
 .brand { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: var(--text);
   transition: transform 220ms var(--spring), background-color 160ms ease; }
 .brand .icon { width: 26px; height: 26px; stroke-width: 2.2; stroke-linecap: round; pointer-events: none; }
@@ -79,6 +78,14 @@ body.horizontal.rail-right:not(.open):not(.fixed) .widget { justify-content: str
 .rail-btn:hover { color: var(--text); }
 .rail-btn:active { transform: scale(1.3); }
 .rail-btn .icon { width: 22px; height: 22px; }
+/* Shorter than the other buttons: the sidebar has no room for another full one. */
+#minimize { height: 24px; border-radius: 12px; }
+#minimize .icon { width: 18px; height: 18px; }
+body.minimized .rail { justify-content: center; }
+body.minimized .rail > *:not(#minimize) { display: none; }
+body.minimized #minimize { width: 44px; height: 44px; border-radius: 50%; color: var(--text); }
+/* The arrow points down while the sidebar is open and up while minimized. */
+body.minimized #minimize .icon { width: 26px; height: 26px; stroke-width: 2.2; transform: rotate(180deg); }
 .rail-btn.active, #pin[aria-pressed="true"] { color: var(--text); }
 #pin[aria-pressed="true"] .icon { color: var(--accent); }
 
@@ -115,6 +122,7 @@ body.horizontal:not(.open):not(.fixed) .widget { grid-template-rows: var(--rail)
 body.horizontal.open.rail-right:not(.fixed) .widget { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 12px var(--rail); }
 body.horizontal .rail { flex-direction: row; padding: 0 16px; }
 body.horizontal .brand-wrap { margin: 0 4px 0 0; }
+body.horizontal:not(.minimized) #minimize { width: 24px; height: 44px; }
 body.horizontal .divider { width: 1px; height: 32px; margin: 0 2px; }
 body.horizontal .avatar { margin: 0 0 0 4px; }
 body.horizontal .content { width: 400px; justify-self: center; animation-name: panel-in-down; }
@@ -373,3 +381,5 @@ body.fixed.horizontal .widget { grid-template-columns: minmax(0, 1fr); grid-temp
 body.fixed.horizontal .rail { grid-column: 1; grid-row: 3; }
 body.fixed.horizontal .content { grid-column: 1; grid-row: 5; }
 body.fixed.horizontal.rail-right .content { grid-row: 1; }
+/* The window keeps its size here, so the minimized sidebar shrinks inside it. */
+body.fixed.minimized .rail { width: var(--rail); height: var(--rail); }
