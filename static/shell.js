@@ -21,19 +21,25 @@ function toggleView(name) {
     collapse();
     return;
   }
-  const wasClosed = currentView === null;
+  const last = currentView;
+  const wasClosed = last === null;
   currentView = name;
+  motion.cancelFold();
   showView(name);
+  motion.arrive(name, last);
   if (name === "search") $("search-input").focus();
   if (!wasClosed) return;
   if (window.ipc) sendShell("open");
   else window.glassLayout(true, false, undefined, false);
 }
 
+// The shell hides the panel at once, so the Animated look folds it first.
 function collapse() {
   currentView = null;
-  if (window.ipc) sendShell("collapse");
-  else window.glassLayout(false, document.body.classList.contains("rail-right"));
+  motion.fold(() => {
+    if (window.ipc) sendShell("collapse");
+    else window.glassLayout(false, document.body.classList.contains("rail-right"));
+  });
 }
 
 // Pins the folded sidebar to the right (or bottom) edge of the window before
@@ -213,6 +219,7 @@ function bindShell() {
   document.body.classList.toggle("fixed", Boolean(shell.fixed));
   bindStartup(shell);
   bindLayoutToggle(shell);
+  bindMotion(shell);
 
   document.querySelectorAll(".rail-btn[data-view]").forEach((btn) => {
     btn.addEventListener("click", () => toggleView(btn.dataset.view));

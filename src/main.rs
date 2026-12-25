@@ -43,6 +43,7 @@ enum WidgetEvent {
     Minimize(bool),
     Pin(bool),
     Tint(u8),
+    Animated(bool),
     OpenLink(String),
     Startup(bool),
     NotificationSettings,
@@ -63,6 +64,8 @@ impl WidgetEvent {
             "minimize:off" => Some(Self::Minimize(false)),
             "pin:on" => Some(Self::Pin(true)),
             "pin:off" => Some(Self::Pin(false)),
+            "motion:animated" => Some(Self::Animated(true)),
+            "motion:standard" => Some(Self::Animated(false)),
             "startup:on" => Some(Self::Startup(true)),
             "startup:off" => Some(Self::Startup(false)),
             "settings:notifications" => Some(Self::NotificationSettings),
@@ -268,12 +271,13 @@ fn main() -> wry::Result<()> {
         .with_custom_protocol(String::from("app"), protocol)
         .with_ipc_handler(ipc)
         .with_initialization_script(format!(
-            "window.__glass = {{ onTop: {}, tint: {}, startup: {}, horizontal: {}, fixed: {} }};",
+            "window.__glass = {{ onTop: {}, tint: {}, startup: {}, horizontal: {}, fixed: {}, animated: {} }};",
             placement.on_top,
             placement.tint,
             startup::is_on(),
             layout.horizontal(),
-            layout.fixed
+            layout.fixed,
+            placement.animated
         ))
         .with_transparent(true)
         .with_background_color((0, 0, 0, 0))
@@ -349,6 +353,10 @@ fn main() -> wry::Result<()> {
                 placement.tint = tint;
                 save_at = settle();
             }
+            Event::UserEvent(WidgetEvent::Animated(animated)) => {
+                placement.animated = animated;
+                placement.save(&placement_file);
+            }
             Event::UserEvent(WidgetEvent::OpenLink(url)) => shell_open(&url),
             // Windows has no supported switch for Do not disturb; open the page that has it.
             Event::UserEvent(WidgetEvent::NotificationSettings) => shell_open("ms-settings:notifications"),
@@ -416,6 +424,9 @@ mod tests {
         assert!(WidgetEvent::parse("settings:ms-settings:privacy").is_none());
         assert!(matches!(WidgetEvent::parse("layout:horizontal"), Some(WidgetEvent::Orient(Orientation::Horizontal))));
         assert!(WidgetEvent::parse("layout:diagonal").is_none());
+        assert!(matches!(WidgetEvent::parse("motion:animated"), Some(WidgetEvent::Animated(true))));
+        assert!(matches!(WidgetEvent::parse("motion:standard"), Some(WidgetEvent::Animated(false))));
+        assert!(WidgetEvent::parse("motion:fast").is_none());
         assert!(matches!(WidgetEvent::parse("media:next"), Some(WidgetEvent::Media(super::media::Command::Next))));
         assert!(WidgetEvent::parse("media:stop").is_none());
     }

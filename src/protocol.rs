@@ -14,6 +14,7 @@ use crate::store::{Dashboard, Store};
 const INDEX_HTML: &str = include_str!("../static/index.html");
 const STYLE_CSS: &str = include_str!("../static/style.css");
 const PANELS_CSS: &str = include_str!("../static/panels.css");
+const MOTION_CSS: &str = include_str!("../static/motion.css");
 const APP_JS: &str = include_str!("../static/app.js");
 const SHELL_JS: &str = include_str!("../static/shell.js");
 const SECTIONS_JS: &str = include_str!("../static/sections.js");
@@ -25,6 +26,7 @@ const MESSAGES_JS: &str = include_str!("../static/messages.js");
 const MUSIC_JS: &str = include_str!("../static/music.js");
 const LYRICS_JS: &str = include_str!("../static/lyrics.js");
 const MAIL_JS: &str = include_str!("../static/mail.js");
+const MOTION_JS: &str = include_str!("../static/motion.js");
 
 /// The background workers the page reads from.
 pub struct Background {
@@ -75,6 +77,8 @@ pub fn handle(store: &Store, background: &Background, request: &Request<Vec<u8>>
         (&Method::GET, "/") => reply(StatusCode::OK, "text/html; charset=utf-8", INDEX_HTML.as_bytes()),
         (&Method::GET, "/style.css") => reply(StatusCode::OK, "text/css; charset=utf-8", STYLE_CSS.as_bytes()),
         (&Method::GET, "/panels.css") => reply(StatusCode::OK, "text/css; charset=utf-8", PANELS_CSS.as_bytes()),
+        (&Method::GET, "/motion.css") => reply(StatusCode::OK, "text/css; charset=utf-8", MOTION_CSS.as_bytes()),
+        (&Method::GET, "/motion.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", MOTION_JS.as_bytes()),
         (&Method::GET, "/app.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", APP_JS.as_bytes()),
         (&Method::GET, "/shell.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", SHELL_JS.as_bytes()),
         (&Method::GET, "/sections.js") => reply(StatusCode::OK, "text/javascript; charset=utf-8", SECTIONS_JS.as_bytes()),

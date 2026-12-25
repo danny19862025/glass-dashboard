@@ -1,0 +1,79 @@
+/* The Animated look from Settings. motion.js adds body.animated, and leaves it
+   off while the desktop has animations turned off. */
+
+.ring-defs { position: absolute; }
+
+/* --sx and --sy point from the panel to the sidebar, where the panel comes from. */
+body.animated { --sx: -1; --sy: 0; --slide: 460ms; }
+body.animated.rail-right { --sx: 1; }
+body.animated.horizontal { --sx: 0; --sy: -1; }
+body.animated.horizontal.rail-right { --sy: 1; }
+
+/* The sidebar is clear glass, so a panel passing under it would show through.
+   The clip closes as fast as the panel moves, which keeps its edge still. */
+body.animated .content { position: relative; animation: panel-out var(--slide) var(--ease);
+  background:
+    radial-gradient(120% 60% at 0 0, rgba(236, 140, 172, 0.36), transparent 70%),
+    radial-gradient(120% 55% at 100% 100%, rgba(74, 200, 200, 0.36), transparent 70%),
+    linear-gradient(rgba(20, 24, 58, 0.34), rgba(20, 24, 58, 0.34)),
+    var(--wash); }
+body.animated.folding .content { animation: panel-away 240ms cubic-bezier(0.5, 0, 0.8, 0.4) forwards; pointer-events: none; }
+@keyframes panel-out {
+  from { transform: translate(calc(var(--sx) * 100%), calc(var(--sy) * 100%)); filter: blur(7px);
+    clip-path: inset(calc(max(0, var(--sy) * -1) * 100%) calc(max(0, var(--sx)) * 100%) calc(max(0, var(--sy)) * 100%) calc(max(0, var(--sx) * -1) * 100%) round 24px); }
+  to { transform: none; filter: blur(0); clip-path: inset(0 0 0 0 round 24px); }
+}
+@keyframes panel-away {
+  from { transform: none; filter: blur(0); clip-path: inset(0 0 0 0 round 24px); }
+  to { transform: translate(calc(var(--sx) * 100%), calc(var(--sy) * 100%)); filter: blur(7px);
+    clip-path: inset(calc(max(0, var(--sy) * -1) * 100%) calc(max(0, var(--sx)) * 100%) calc(max(0, var(--sy)) * 100%) calc(max(0, var(--sx) * -1) * 100%) round 24px); }
+}
+
+/* Contents follow the panel in. --lead is how long they wait for it. */
+body.animated .view { animation: none; }
+body.animated .view > * { animation: settle 420ms var(--ease) backwards; animation-delay: calc(var(--lead, 0ms) + var(--i, 0) * 60ms); }
+@keyframes settle { from { opacity: 0; transform: translateY(10px); filter: blur(3px); } to { opacity: 1; transform: none; filter: blur(0); } }
+
+/* Changing section: the new one slides over the old one as it fades. */
+body.animated .view.over { animation: view-over 380ms var(--ease); }
+body.animated .view.leaving { position: absolute; left: 16px; right: 16px; overflow: hidden; pointer-events: none;
+  animation: view-leave 220ms var(--ease) forwards; }
+body.animated .view.leaving > * { animation: none; }
+@keyframes view-over { from { transform: translate(calc(var(--sx) * 72px), calc(var(--sy) * 72px)); filter: blur(5px); } to { transform: none; filter: blur(0); } }
+@keyframes view-leave { to { opacity: 0; transform: translate(calc(var(--sx) * -24px), calc(var(--sy) * -24px)); } }
+
+/* Light running around the edge: a turning wheel of light seen through a thin
+   frame. Only the wheel's transform changes, so nothing is repainted. */
+.rim { position: absolute; inset: -1px; border-radius: inherit; padding: 2px; overflow: hidden; pointer-events: none;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.rim i { position: absolute; top: 50%; left: 50%; width: 1000px; height: 1000px; margin: -500px 0 0 -500px;
+  background: conic-gradient(transparent 0 6%, #8fe6ee 17%, #fff 20%, transparent 21% 55%, #f3a6cd 67%, #fff 70%, transparent 71%);
+  animation: rim-turn 5s linear infinite; animation-play-state: paused; }
+@keyframes rim-turn { to { transform: rotate(1turn); } }
+body.animated.awake .rim i { animation-play-state: running; }
+body.animated .rail { position: relative; }
+.rail > .rim { opacity: 0; transition: opacity 400ms var(--ease); }
+.rail:hover > .rim { opacity: 0.8; }
+
+/* Bubbles swell at once and fade slowly, which leaves a trail behind the pointer. */
+body.animated .rail-btn { transition: transform 420ms var(--ease), color 160ms var(--ease); }
+body.animated .rail-btn::before { transition: opacity 800ms var(--ease), transform 800ms var(--ease); }
+body.animated .rail-btn:hover { transition-duration: 220ms, 160ms; }
+body.animated .rail-btn:hover::before { transition-duration: 120ms, 220ms; }
+body.animated .rail-btn:hover + .rail-btn, body.animated .rail-btn:has(+ .rail-btn:hover) { transform: scale(1.15); }
+
+body.animated .bar .fill { background: linear-gradient(#f0c6e6, #9db4ff); opacity: 0.8; transform-origin: bottom; }
+body.animated .bar.today .fill { background: linear-gradient(#e2f0ff, var(--accent)); opacity: 1; }
+body.animated .view.arriving .bar .fill { animation: bar-grow 640ms var(--ease) backwards;
+  animation-delay: calc(var(--lead, 0ms) + 200ms + var(--n) * 60ms); }
+.bar:nth-child(1) { --n: 0; } .bar:nth-child(2) { --n: 1; } .bar:nth-child(3) { --n: 2; } .bar:nth-child(4) { --n: 3; }
+.bar:nth-child(5) { --n: 4; } .bar:nth-child(6) { --n: 5; } .bar:nth-child(7) { --n: 6; }
+@keyframes bar-grow { from { transform: scaleY(0); } }
+
+/* The ring runs one lap as it arrives, then returns to the time spent. */
+body.animated .dial .progress { stroke: url(#ring-ink); }
+body.animated.on-break .focus-ring .progress { stroke: #7fd1ae; }
+body.animated .view.arriving .dial .progress { animation: ring-lap 1300ms var(--ease) backwards; animation-delay: var(--lead, 0ms); }
+@keyframes ring-lap { from { stroke-dashoffset: 326.73; } 50% { stroke-dashoffset: 0; } }
+
+.sparks { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
