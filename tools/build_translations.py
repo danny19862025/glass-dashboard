@@ -109,10 +109,13 @@ class Renderer:
         if isinstance(node, str):
             return node
         if node.opaque():
-            return self.start(node) + "".join(map(plain, node.children)) + node.end
+            return self.start(node) + "".join(map(self.verbatim, node.children)) + node.end
         own_text = "".join(child for child in node.children if isinstance(child, str) and not is_comment(child))
         body = self.segment(node) if has_words(own_text) and node.tag not in FIXED else "".join(map(self.node, node.children))
         return self.start(node) + body + node.end
+
+    def verbatim(self, node):
+        return node if isinstance(node, str) else self.open_tag(node.raw) + "".join(map(self.verbatim, node.children)) + node.end
 
     def segment(self, node):
         parts, fixed = {}, []
@@ -247,7 +250,7 @@ def relocate(raw):
             return url
         return "../" + url.removeprefix("./")
 
-    raw = re.sub(r'(\s(?:src|href|poster|data-src)=")([^"]*)"', lambda found: f'{found[1]}{fix(found[2])}"', raw)
+    raw = re.sub(r'(\s(?:src|href|poster|data-(?:[\w-]+-)?src)=")([^"]*)"', lambda found: f'{found[1]}{fix(found[2])}"', raw)
     raw = re.sub(r"(url\(['\"]?)([^'\")]+)", lambda found: found[1] + fix(found[2]), raw)
     return re.sub(r'(\ssrcset=")([^"]*)"', lambda found: found[1] + ", ".join(fix(item.strip()) for item in found[2].split(",")) + '"', raw)
 
