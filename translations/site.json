@@ -1,0 +1,14 @@
+{
+  "url": "https://danny19862025.github.io/glass-dashboard/",
+  "root": "docs",
+  "pages": [
+    "index.html",
+    "privacy.html"
+  ],
+  "scripts": [
+    "site.js"
+  ],
+  "attributes": [
+    "data-alt"
+  ]
+}

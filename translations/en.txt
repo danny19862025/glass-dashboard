@@ -1,0 +1,149 @@
+1 | Glass: a floating sidebar for your Windows desktop
+2 | Glass folds your tasks, focus timer, calendar, weather, AI chats, messages and music into a glass pill that floats over your Windows wallpaper. Free, 9 MB, no installer.
+3 | <1/> Glass
+4 | Glass, back to top
+5 | What's inside
+6 | Install
+7 | Privacy
+= | GitHub
+9 | Page
+10 | Download
+11 | Your desk, folded into a pane of glass.
+12 | Glass is a sidebar that floats over your Windows wallpaper. Tasks, a focus timer, your calendar, weather, AI chats, messages, mail and music sit one click away, then fold back into a slim pill.
+= | <1/> Microsoft Store
+14 | <1/> Download Glass.exe
+15 | <1/> macOS (Test)
+16 | <1/> Linux (Test)
+17 | 9 MB, no installer
+18 | Windows, macOS & Linux
+19 | No account
+20 | At a glance
+21 | Glass open on Home: open and done tasks, focus minutes, a 25-minute timer and a 7-day chart
+22 | Click through the real app
+23 | Home
+24 | Focus
+25 | Focus mode: a countdown ring, the task being worked on, Pause and Stop
+26 | Tasks
+27 | Tasks: three open and two ticked off
+28 | Calendar
+29 | Calendar: a month view with focus days marked
+30 | Weather
+31 | Weather: London with a 5-day forecast, plus Tokyo and New York
+= | AI
+33 | AI: Claude, Gemini and ChatGPT buttons with pinned chats
+34 | Messages
+35 | Messages: WhatsApp, Telegram, Phone Link and Google Messages, a quick message and contacts
+36 | Mail
+37 | Mail: connect Gmail, iCloud, Yahoo or any IMAP inbox with an app password
+38 | Music
+39 | Music: a track playing with play and pause, a time bar, volume and lyrics
+40 | Most dashboards want a browser tab of their own. Glass lives on the desktop you already look at, takes 84 pixels of it when folded, and opens toward the middle of the screen from either edge.
+41 | Focus mode
+42 | Pick 15, 25 or 50 minutes. The other sections step aside, a chime marks the end, and a short break starts on its own. Every fourth break runs 15 minutes, and the folded sidebar counts down.
+43 | Minutes logged per day
+44 | Tasks and notes
+45 | Add, tick off and search. A dot on the sidebar shows when something is still open.
+46 | Ctrl+Enter saves a note
+47 | Paste the iCal link from Google, iCloud or Outlook. Repeating events included.
+48 | Up to 10 calendars
+49 | A 5-day forecast for your city, current weather for five more, °C or °F.
+50 | From Open-Meteo
+51 | AI chats
+52 | Open Claude, Gemini or ChatGPT, pin the chats you return to, list your latest ones.
+53 | Reads Chrome or Edge history
+54 | WhatsApp, Telegram, Phone Link and Google Messages. Write a quick message, send it from WhatsApp.
+55 | Recent ones from notifications
+56 | Your 10 newest emails from Gmail, iCloud, Yahoo or any IMAP inbox, read-only.
+57 | Password stays in Windows
+58 | Whatever Windows is playing: play and pause, skip, scrub, volume, and timed lyrics.
+= | Spotify, YouTube, Media Player
+60 | A sidebar, or a bar.
+61 | Stand it against the left or right edge, or turn it into a bar along the top or bottom of the screen. The panel opens toward the middle either way, stays clear of the taskbar, and Glass remembers where you left it.
+62 | <1>Pin</1> it above other windows, or let it sit behind them on the desktop.
+63 | <1>Tint</1> the glass from fully clear to frosted for busy wallpapers.
+64 | <1>Start</1> it each time you sign in to Windows.
+65 | Glass as a horizontal bar along the top of the screen, with the Weather panel open below it
+66 | Nothing to sign up for.
+67 | Your tasks, notes, contacts and settings stay in one file next to the app. These are the only times Glass talks to the internet:
+68 | The position of the cities you pick, sent to Open-Meteo.
+69 | Lyrics
+70 | The song's title and artist, sent to LRCLIB while the Lyrics panel is open.
+71 | Calendars
+72 | A download of the calendars you connect, from your own provider.
+73 | A read-only sign-in to your own mail provider, to fetch your 10 newest email headers.
+74 | Recent chats and recent messages are off until you turn them on, are read on your PC, and are never saved. <1>Full privacy policy</1>
+75 | Install in a minute.
+76 | Windows 10 & 11
+77 | Microsoft Store or standalone exe
+78 | Install from the Microsoft Store for automatic updates and no SmartScreen prompt, or grab the portable 9 MB exe.
+79 | <1/> Get it from Microsoft Store
+80 | <1/> Glass.exe (9 MB)
+81 | macOS <1>Test install</1>
+82 | Built from the <1>macos-test-install</1> branch
+83 | Compiles from source and packages <1>Glass.app</1> into <2>/Applications</2>. Needs Xcode Command Line Tools and Rust.
+84 | Copy
+85 | Copy macOS install command
+86 | Data is saved in <1>~/Library/Application Support/Glass</1>. <2>macOS branch & guide</2>
+87 | Linux <1>Test install</1>
+88 | Built from the <1>linux-test-install</1> branch
+89 | Compiles from source and installs <1>glass-dashboard</1>, its icon, and a desktop entry into <2>~/.local</2>. Needs Rust, GTK 3, WebKit2GTK 4.1, and OpenSSL.
+90 | Copy Linux install command
+91 | Data is saved in <1>~/.local/share/glass</1>. <2>Linux branch & distro dependencies</2>
+92 | Install from the <1>Microsoft Store</1>, or grab <2>Glass.exe</2> (9 MB).
+93 | Give it a folder
+94 | For the standalone exe, move it somewhere you'll keep, like <1>Documents\Glass</1>. Your data is saved next to it.
+95 | Open it
+96 | Double-click. If Windows says it protected your PC on the standalone exe, choose More info, then Run anyway.
+97 | Windows needs the Microsoft Edge WebView2 Runtime, already part of Windows 11. <1>Full install guide</1>
+98 | Free to use.
+99 | Glass has no price, no account and no ads. If it earns a place on your desktop, you can buy me a coffee.
+100 | Written in Rust by <1>danny19862025</1>.
+101 | Releases
+102 | Buy me a coffee
+103 | Privacy policy
+104 | Elsewhere
+105 | Privacy policy: Glass
+106 | What the Glass sidebar for Windows reads, what it saves, and what it sends over the internet.
+107 | Glass home
+108 | Last updated 20 December 2026. This covers the Glass app, from the Microsoft Store or from GitHub.
+109 | The short version
+110 | Glass has no account, no server of its own, no ads and no analytics. The developer never receives anything you type or anything Glass reads. What you enter is saved on your own computer, and the few things that go over the internet go straight to the service named below.
+111 | What is saved on your computer
+112 | Your tasks, notes, focus sessions, contacts, weather cities, calendar links and settings, in one file called <1>dashboard.json</1>.
+113 | The widget's position and glass settings, in <1>widget.json</1>.
+114 | If you connect mail, the app password, in Windows Credential Manager. It is never written to the data files and never shown in error messages.
+115 | The Store version keeps these files in its own app folder, which Windows deletes when you uninstall Glass. The GitHub version keeps them next to <1>Glass.exe</1>.
+116 | What Glass reads, only after you turn it on
+117 | <1>Recent AI chats:</1> a temporary copy of your Chrome or Edge history is searched for Claude, Gemini and ChatGPT pages only. Other history is not read or kept.
+118 | <1>Recent messages:</1> Windows notifications from messaging apps (WhatsApp, Telegram, Phone Link, Messenger, Signal, Discord). Windows asks for your permission first. They are held in memory and never saved.
+119 | <1>Music:</1> the title, artist and position of what is playing, from Windows' media controls, and the system volume.
+120 | What is sent over the internet
+121 | Feature
+122 | Sent to
+123 | What is sent
+= | Open-Meteo
+125 | The position of the cities you pick, and city names you search for.
+= | LRCLIB
+127 | The song's title and artist, only while the Lyrics panel is open.
+128 | Your calendar provider
+129 | A request to download the calendar links you added.
+130 | Your mail provider
+131 | A sign-in with your address and app password, then a read-only request for the headers of your 10 newest emails.
+132 | Each of these services has its own privacy policy. Glass sends nothing else, and nothing at all to the developer.
+133 | Links Glass opens
+134 | Buttons for WhatsApp, Telegram, Phone Link, Gmail, the GitHub page and similar open those apps or your browser. What happens there is covered by that service's policy.
+135 | Removing your data
+136 | Disconnect mail in Glass to delete the saved password. Delete <1>dashboard.json</1> and <2>widget.json</2>, or uninstall the Store version, to remove everything else.
+137 | Children
+138 | Glass does not collect personal information from anyone, including children.
+139 | Changes and questions
+140 | Changes to this policy are published on this page and in the app's <1>GitHub repository</1>. Ask questions by <2>opening an issue</2> there.
+141 | Copied
+142 | Select & copy
+143 | <1>Minimize</1> it to a single button when you want the desktop back.
+144 | The Animated look: the panel slides out from the sidebar, sections change, and the panel folds back
+145 | Still, or in motion.
+146 | Glass stays quiet by default. Choose Animated in Settings and the panel slides out from behind the sidebar, light runs around its edge, and sparks follow your pointer.
+147 | <1>It rests</1> about 8 seconds after your pointer stops moving over it, to save power.
+148 | <1>It stays off</1> if you've turned off animation effects in your system settings.
+149 | <1>New in 0.1.7</1> for Windows and Linux.

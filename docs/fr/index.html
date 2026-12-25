@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glass : une barre latérale flottante pour votre bureau Windows</title>
+  <meta name="description" content="Glass replie vos tâches, minuteur, calendrier, météo, discussions IA, messages et musique dans une pastille de verre qui flotte sur votre fond d’écran Windows. Gratuit, 9 Mo, sans installateur.">
+  <link rel="icon" href="../icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500&display=swap">
+  <link rel="canonical" href="https://danny19862025.github.io/glass-dashboard/fr/">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/glass-dashboard/">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/glass-dashboard/fa/">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/glass-dashboard/es/">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/glass-dashboard/fr/">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/glass-dashboard/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/glass-dashboard/pt/">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/glass-dashboard/ar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/glass-dashboard/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/glass-dashboard/">
+  <!-- /hreflang -->
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../lang.css">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+  <header class="top">
+    <a class="mark" href="#top" aria-label="Glass, retour en haut">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7.5h12M6 12h12M6 16.5h12"/></svg> Glass
+    </a>
+    <nav aria-label="Page">
+      <a href="#inside">Ce qu’il contient</a>
+      <a href="#install">Installer</a>
+      <a href="#privacy">Confidentialité</a>
+      <a href="https://github.com/danny19862025/glass-dashboard">GitHub</a>
+    </nav>
+    <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: Français"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">Français</span></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/" lang="es" hreflang="es">Español</a></li><li><a href="../fr/" lang="fr" hreflang="fr" aria-current="true">Français</a></li><li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li></ul></details><!-- /languages -->
+    <a class="pill pill-small" href="https://github.com/danny19862025/glass-dashboard/releases/latest/download/Glass.exe">Télécharger</a>
+  </header>
+
+  <main id="top">
+    <div class="hero-track">
+    <section class="hero slab">
+      <div class="hero-copy">
+        <h1 class="rise" style="--d:0">Votre bureau, replié dans une plaque de verre.</h1>
+        <p class="lead rise" style="--d:1">Glass est une barre latérale qui flotte sur votre fond d’écran Windows. Tâches, minuteur de concentration, calendrier, météo, discussions IA, messages, e-mails et musique sont à un clic, puis se replient en une fine pastille.</p>
+        <div class="actions rise" style="--d:2">
+          <a class="pill pill-accent" href="https://apps.microsoft.com/detail/9nms9j2tm27t?ocid=webpdpshare" target="_blank" rel="noopener">
+            <svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="2" width="9.2" height="9.2" fill="#F25022"/>
+              <rect x="12.8" y="2" width="9.2" height="9.2" fill="#7FBA00"/>
+              <rect x="2" y="12.8" width="9.2" height="9.2" fill="#00A4EF"/>
+              <rect x="12.8" y="12.8" width="9.2" height="9.2" fill="#FFB900"/>
+            </svg> Microsoft Store
+          </a>
+          <a class="pill" href="https://github.com/danny19862025/glass-dashboard/releases/latest/download/Glass.exe">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg> Télécharger Glass.exe
+          </a>
+          <a class="pill" href="#install-macos">
+            <svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/>
+            </svg> macOS (test)
+          </a>
+          <a class="pill" href="#install-linux">
+            <svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#111827" stroke="rgba(238,244,250,0.45)" stroke-width="0.9" d="M12 2.2c-2.5 0-4.1 1.8-4.1 4.4 0 1.2.2 2.1-.3 3.1-.8 1.5-2.1 3.2-2.3 5.3-.2 2.1.8 4.1 2.7 5.1 1.1.6 2.5.9 4 .9s2.9-.3 4-.9c1.9-1 2.9-3 2.7-5.1-.2-2.1-1.5-3.8-2.3-5.3-.5-1-.3-1.9-.3-3.1 0-2.6-1.6-4.4-4.1-4.4z"/>
+              <ellipse cx="12" cy="14.6" rx="3.9" ry="4.7" fill="#eef4fa"/>
+              <ellipse cx="10.4" cy="6.1" rx="1.15" ry="1.45" fill="#eef4fa"/>
+              <ellipse cx="13.6" cy="6.1" rx="1.15" ry="1.45" fill="#eef4fa"/>
+              <circle cx="10.7" cy="6.2" r="0.55" fill="#0e1824"/>
+              <circle cx="13.3" cy="6.2" r="0.55" fill="#0e1824"/>
+              <path fill="#f5a623" d="M10.2 8c0-.5.8-.9 1.8-.9s1.8.4 1.8.9c0 .7-.8 1.5-1.8 1.5S10.2 8.7 10.2 8z"/>
+              <ellipse cx="8.6" cy="20.2" rx="2.5" ry="1.3" fill="#f5a623"/>
+              <ellipse cx="15.4" cy="20.2" rx="2.5" ry="1.3" fill="#f5a623"/>
+            </svg> Linux (test)
+          </a>
+        </div>
+        <ul class="chips rise" style="--d:3" aria-label="En bref">
+          <li>9 Mo, sans installateur</li>
+          <li>Windows, macOS et Linux</li>
+          <li>Sans compte</li>
+        </ul>
+      </div>
+
+      <figure class="stage">
+        <div class="shot-wrap">
+          <div class="rail-model" aria-hidden="true">
+          <span class="rm-brand" style="--y:42"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></span>
+          <span class="rm-line" style="--y:127"></span>
+          <span class="rm-line" style="--y:376"></span>
+          <span class="rm-btn" style="--y:99"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></span>
+          <span class="rm-btn rm-on" style="--y:156"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="3"/><rect x="14" y="4" width="6" height="6" rx="3"/><rect x="4" y="14" width="6" height="6" rx="3"/><rect x="14" y="14" width="6" height="6" rx="3"/></svg></span>
+          <span class="rm-btn rm-dot" style="--y:204"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg></span>
+          <span class="rm-btn" style="--y:252"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 16h5"/></svg></span>
+          <span class="rm-btn rm-dot" style="--y:300"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
+          <span class="rm-btn" style="--y:348"><svg viewBox="0 0 24 24"><path d="M8 2.5V4M3.4 4.9l1 1M2 9.5h1.5M12.6 4.9l-1 1M5 12a3.5 3.5 0 0 1 6-4.4M9.5 21h8a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8.5 15a3 3 0 0 0 1 6z"/></svg></span>
+          <span class="rm-btn" style="--y:405"><svg viewBox="0 0 24 24"><path d="M5 18.5V6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H9z"/><path d="M9 9.5h6M9 12h3.5"/></svg></span>
+          <span class="rm-btn" style="--y:453"><svg viewBox="0 0 24 24"><path d="M20.5 3.5 3.5 10.5l6.5 3 3 6.5z"/><path d="m20.5 3.5-10.5 10"/></svg></span>
+          <span class="rm-btn" style="--y:501"><svg viewBox="0 0 24 24"><path d="M6 5.5h12A2.5 2.5 0 0 1 20.5 8v8a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 16V8A2.5 2.5 0 0 1 6 5.5z"/><path d="m4.5 7.5 7.5 5.5 7.5-5.5"/></svg></span>
+          <span class="rm-btn" style="--y:549"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
+          <span class="rm-btn" style="--y:609"><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg></span>
+          <span class="rm-btn" style="--y:657"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span>
+          <span class="rm-btn" style="--y:705"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></span>
+          <span class="rm-avatar" style="--y:759">A</span>
+          </div>
+        <div class="shot-frame">
+          <img id="shot" src="../screenshots/home.jpg" width="436" height="800" alt="Glass ouvert sur Accueil : tâches en cours et terminées, minutes de concentration, minuteur de 25 minutes et graphique sur 7 jours">
+        </div>
+        </div>
+        <figcaption>
+          <span class="tabs-label" id="tabs-label">Parcourez la vraie application</span>
+          <div class="tabs" role="tablist" aria-labelledby="tabs-label">
+            <button role="tab" aria-selected="true" data-shot="home" data-alt="Glass ouvert sur Accueil : tâches en cours et terminées, minutes de concentration, minuteur de 25 minutes et graphique sur 7 jours">Accueil</button>
+            <button role="tab" aria-selected="false" data-shot="focus" data-alt="Mode concentration : anneau de compte à rebours, tâche en cours, Pause et Arrêt">Concentration</button>
+            <button role="tab" aria-selected="false" data-shot="tasks" data-alt="Tâches : trois en cours et deux cochées">Tâches</button>
+            <button role="tab" aria-selected="false" data-shot="calendar" data-alt="Calendrier : vue du mois avec les jours de concentration marqués">Calendrier</button>
+            <button role="tab" aria-selected="false" data-shot="weather" data-alt="Météo : Londres avec prévisions sur 5 jours, plus Tokyo et New York">Météo</button>
+            <button role="tab" aria-selected="false" data-shot="ai" data-alt="IA : boutons Claude, Gemini et ChatGPT avec discussions épinglées">AI</button>
+            <button role="tab" aria-selected="false" data-shot="messages" data-alt="Messages : WhatsApp, Telegram, Phone Link et Google Messages, un message rapide et des contacts">Messages</button>
+            <button role="tab" aria-selected="false" data-shot="mail" data-alt="E-mail : connectez Gmail, iCloud, Yahoo ou toute boîte IMAP avec un mot de passe d’application">E-mail</button>
+            <button role="tab" aria-selected="false" data-shot="music" data-alt="Musique : un titre en lecture avec lecture et pause, barre de temps, volume et paroles">Musique</button>
+          </div>
+        </figcaption>
+      </figure>
+    </section>
+    </div>
+
+    <section class="band intro">
+      <div class="statement-wrap">
+        <p class="statement" id="statement">La plupart des tableaux de bord veulent leur propre onglet. Glass vit sur le bureau que vous regardez déjà, n’en prend que 84 pixels une fois replié et s’ouvre vers le centre de l’écran depuis l’un ou l’autre bord.</p>
+        <div class="lens" id="lens" aria-hidden="true" hidden><p class="statement lens-copy"></p></div>
+      </div>
+    </section>
+
+    <section class="slab inside" id="inside">
+      <h2 data-reveal>Ce qu’il contient</h2>
+      <div class="tiles">
+        <article data-reveal style="--d:0" class="tile tile-lead">
+          <img src="../screenshots/focus.jpg" width="436" height="800" alt="" loading="lazy">
+          <div>
+            <h3>Mode concentration</h3>
+            <p>Choisissez 15, 25 ou 50 minutes. Les autres sections s’effacent, un carillon marque la fin et une courte pause démarre seule. Une pause sur quatre dure 15 minutes, et la barre repliée affiche le décompte.</p>
+            <span class="chip">Minutes enregistrées par jour</span>
+          </div>
+        </article>
+        <article data-reveal style="--d:1" class="tile">
+          <h3>Tâches et notes</h3>
+          <p>Ajoutez, cochez, cherchez. Un point sur la barre indique qu’il reste quelque chose à faire.</p>
+          <span class="chip">Ctrl+Enter enregistre une note</span>
+        </article>
+        <article data-reveal style="--d:2" class="tile">
+          <h3>Calendrier</h3>
+          <p>Collez le lien iCal de Google, iCloud ou Outlook. Événements récurrents compris.</p>
+          <span class="chip">Jusqu’à 10 calendriers</span>
+        </article>
+        <article data-reveal style="--d:3" class="tile">
+          <h3>Météo</h3>
+          <p>Prévisions sur 5 jours pour votre ville, météo actuelle pour cinq autres, en °C ou °F.</p>
+          <span class="chip">Par Open-Meteo</span>
+        </article>
+        <article data-reveal style="--d:4" class="tile">
+          <h3>Discussions IA</h3>
+          <p>Ouvrez Claude, Gemini ou ChatGPT, épinglez vos discussions habituelles, retrouvez les plus récentes.</p>
+          <span class="chip">Lit l’historique de Chrome ou Edge</span>
+        </article>
+        <article data-reveal style="--d:5" class="tile">
+          <h3>Messages</h3>
+          <p>WhatsApp, Telegram, Phone Link et Google Messages. Écrivez un message rapide, envoyez-le depuis WhatsApp.</p>
+          <span class="chip">Les récents, via les notifications</span>
+        </article>
+        <article data-reveal style="--d:6" class="tile">
+          <h3>E-mail</h3>
+          <p>Vos 10 derniers e-mails de Gmail, iCloud, Yahoo ou toute boîte IMAP, en lecture seule.</p>
+          <span class="chip">Le mot de passe reste dans Windows</span>
+        </article>
+        <article data-reveal style="--d:7" class="tile tile-wide">
+          <h3>Musique</h3>
+          <p>Tout ce que Windows joue : lecture et pause, saut, avance, volume et paroles synchronisées.</p>
+          <span class="chip">Spotify, YouTube, Media Player</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="band layouts">
+      <div class="layouts-copy" data-reveal>
+        <h2>Une barre latérale, ou horizontale.</h2>
+        <p>Placez-la contre le bord gauche ou droit, ou transformez-la en barre en haut ou en bas de l’écran. Le panneau s’ouvre toujours vers le centre, laisse la barre des tâches dégagée, et Glass retient sa place.</p>
+        <ul class="facts">
+          <li><strong>Réduisez</strong>-la à un seul bouton quand vous voulez retrouver le bureau.</li>
+          <li><strong>Épinglez</strong>-la au-dessus des fenêtres, ou laissez-la derrière, sur le bureau.</li>
+          <li><strong>Teintez</strong> le verre, de parfaitement clair à dépoli pour les fonds chargés.</li>
+          <li><strong>Lancez</strong>-la à chaque ouverture de session Windows.</li>
+        </ul>
+      </div>
+      <img data-reveal style="--d:2" class="layouts-shot" src="../screenshots/horizontal.jpg" width="819" height="756" alt="Glass en barre horizontale en haut de l’écran, avec le panneau Météo ouvert en dessous" loading="lazy">
+    </section>
+
+    <section class="band layouts motion" id="animated">
+      <video data-reveal class="motion-clip" id="motion-clip" width="654" height="1200" poster="../screenshots/animated.jpg" src="../screenshots/animated.mp4" muted loop playsinline controls preload="none" aria-label="Le style Animated : le panneau sort de la barre latérale, les sections changent, puis il se replie"></video>
+      <div class="layouts-copy" data-reveal style="--d:2">
+        <h2>Immobile ou en mouvement.</h2>
+        <p>Glass reste discret par défaut. Choisissez Animated dans les réglages : le panneau sort de derrière la barre, la lumière court sur son bord et des étincelles suivent le pointeur.</p>
+        <ul class="facts">
+          <li><strong>Il se repose</strong> environ 8 secondes après que le pointeur a cessé de bouger dessus, pour économiser l’énergie.</li>
+          <li><strong>Il reste désactivé</strong> si vous avez coupé les effets d’animation dans les réglages du système.</li>
+          <li><strong>Nouveau dans la 0.1.7</strong> pour Windows et Linux.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="slab privacy" id="privacy">
+      <div class="privacy-head" data-reveal>
+        <h2>Aucune inscription.</h2>
+        <p>Vos tâches, notes, contacts et réglages restent dans un fichier à côté de l’application. Glass ne contacte internet que dans ces cas :</p>
+      </div>
+      <dl class="ledger">
+        <div data-reveal style="--d:1"><dt>Météo</dt><dd>La position des villes choisies, envoyée à Open-Meteo.</dd></div>
+        <div data-reveal style="--d:2"><dt>Paroles</dt><dd>Le titre et l’artiste, envoyés à LRCLIB tant que le panneau Paroles est ouvert.</dd></div>
+        <div data-reveal style="--d:3"><dt>Calendriers</dt><dd>Le téléchargement des calendriers que vous connectez, depuis votre propre fournisseur.</dd></div>
+        <div data-reveal style="--d:4"><dt>E-mail</dt><dd>Une connexion en lecture seule à votre fournisseur de messagerie, pour récupérer les en-têtes de vos 10 derniers e-mails.</dd></div>
+      </dl>
+      <p class="note" data-reveal style="--d:5">Discussions et messages récents sont désactivés tant que vous ne les activez pas, lus sur votre PC et jamais enregistrés. <a href="privacy.html">Politique de confidentialité complète</a></p>
+    </section>
+
+    <section class="band install" id="install">
+      <h2 data-reveal>Installé en une minute.</h2>
+
+      <div class="platform-grid">
+        <article class="platform-card" data-reveal style="--d:1">
+          <div class="platform-head">
+            <svg class="brand-logo platform-logo" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="2" width="9.2" height="9.2" fill="#F25022"/>
+              <rect x="12.8" y="2" width="9.2" height="9.2" fill="#7FBA00"/>
+              <rect x="2" y="12.8" width="9.2" height="9.2" fill="#00A4EF"/>
+              <rect x="12.8" y="12.8" width="9.2" height="9.2" fill="#FFB900"/>
+            </svg>
+            <div>
+              <h3>Windows 10 et 11</h3>
+              <p class="platform-sub">Microsoft Store ou exe autonome</p>
+            </div>
+          </div>
+          <p>Installez depuis le Microsoft Store pour des mises à jour automatiques sans alerte SmartScreen, ou prenez l’exe portable de 9 Mo.</p>
+          <div class="platform-actions">
+            <a class="pill pill-accent" href="https://apps.microsoft.com/detail/9nms9j2tm27t?ocid=webpdpshare" target="_blank" rel="noopener">
+              <svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="9.2" height="9.2" fill="#F25022"/>
+                <rect x="12.8" y="2" width="9.2" height="9.2" fill="#7FBA00"/>
+                <rect x="2" y="12.8" width="9.2" height="9.2" fill="#00A4EF"/>
+                <rect x="12.8" y="12.8" width="9.2" height="9.2" fill="#FFB900"/>
+              </svg> Obtenir sur le Microsoft Store
+            </a>
+            <a class="pill" href="https://github.com/danny19862025/glass-dashboard/releases/latest/download/Glass.exe">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg> Glass.exe (9 Mo)
+            </a>
+          </div>
+        </article>
+
+        <article class="platform-card" id="install-macos" data-reveal style="--d:2">
+          <div class="platform-head">
+            <svg class="brand-logo platform-logo" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/>
+            </svg>
+            <div>
+              <h3>macOS <span class="badge-test">Installation de test</span></h3>
+              <p class="platform-sub">Compilé depuis la branche <code>macos-test-install</code></p>
+            </div>
+          </div>
+          <p>Compile les sources et place <code>Glass.app</code> dans <code>/Applications</code>. Nécessite Xcode Command Line Tools et Rust.</p>
+          <div class="cmd-box">
+            <pre><code id="macos-cmd">curl -fsSL https://raw.githubusercontent.com/danny19862025/glass-dashboard/macos-test-install/packaging/install-macos.sh | bash</code></pre>
+            <button type="button" class="copy-btn" data-copy="macos-cmd" aria-label="Copier la commande d’installation macOS">Copier</button>
+          </div>
+          <p class="note">Les données sont enregistrées dans <code>~/Library/Application Support/Glass</code>. <a href="https://github.com/danny19862025/glass-dashboard/tree/macos-test-install#macos-test-install">Branche et guide macOS</a></p>
+        </article>
+
+        <article class="platform-card" id="install-linux" data-reveal style="--d:3">
+          <div class="platform-head">
+            <svg class="brand-logo platform-logo" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#111827" stroke="rgba(238,244,250,0.45)" stroke-width="0.9" d="M12 2.2c-2.5 0-4.1 1.8-4.1 4.4 0 1.2.2 2.1-.3 3.1-.8 1.5-2.1 3.2-2.3 5.3-.2 2.1.8 4.1 2.7 5.1 1.1.6 2.5.9 4 .9s2.9-.3 4-.9c1.9-1 2.9-3 2.7-5.1-.2-2.1-1.5-3.8-2.3-5.3-.5-1-.3-1.9-.3-3.1 0-2.6-1.6-4.4-4.1-4.4z"/>
+              <ellipse cx="12" cy="14.6" rx="3.9" ry="4.7" fill="#eef4fa"/>
+              <ellipse cx="10.4" cy="6.1" rx="1.15" ry="1.45" fill="#eef4fa"/>
+              <ellipse cx="13.6" cy="6.1" rx="1.15" ry="1.45" fill="#eef4fa"/>
+              <circle cx="10.7" cy="6.2" r="0.55" fill="#0e1824"/>
+              <circle cx="13.3" cy="6.2" r="0.55" fill="#0e1824"/>
+              <path fill="#f5a623" d="M10.2 8c0-.5.8-.9 1.8-.9s1.8.4 1.8.9c0 .7-.8 1.5-1.8 1.5S10.2 8.7 10.2 8z"/>
+              <ellipse cx="8.6" cy="20.2" rx="2.5" ry="1.3" fill="#f5a623"/>
+              <ellipse cx="15.4" cy="20.2" rx="2.5" ry="1.3" fill="#f5a623"/>
+            </svg>
+            <div>
+              <h3>Linux <span class="badge-test">Installation de test</span></h3>
+              <p class="platform-sub">Compilé depuis la branche <code>linux-test-install</code></p>
+            </div>
+          </div>
+          <p>Compile les sources et installe <code>glass-dashboard</code>, son icône et un lanceur dans <code>~/.local</code>. Nécessite Rust, GTK 3, WebKit2GTK 4.1 et OpenSSL.</p>
+          <div class="cmd-box">
+            <pre><code id="linux-cmd">curl -fsSL https://raw.githubusercontent.com/danny19862025/glass-dashboard/linux-test-install/packaging/install-linux.sh | bash</code></pre>
+            <button type="button" class="copy-btn" data-copy="linux-cmd" aria-label="Copier la commande d’installation Linux">Copier</button>
+          </div>
+          <p class="note">Les données sont enregistrées dans <code>~/.local/share/glass</code>. <a href="https://github.com/danny19862025/glass-dashboard/tree/linux-test-install#linux-test-install">Branche Linux et dépendances par distribution</a></p>
+        </article>
+      </div>
+
+      <ol class="steps">
+        <li data-reveal style="--d:1"><span class="step-n">1</span><div><h3>Télécharger</h3><p>Installez depuis le <a href="https://apps.microsoft.com/detail/9nms9j2tm27t?ocid=webpdpshare" target="_blank" rel="noopener">Microsoft Store</a>, ou prenez <a href="https://github.com/danny19862025/glass-dashboard/releases/latest/download/Glass.exe">Glass.exe</a> (9 Mo).</p></div></li>
+        <li data-reveal style="--d:2"><span class="step-n">2</span><div><h3>Donnez-lui un dossier</h3><p>Placez l’exe autonome à un endroit durable, comme <code>Documents\Glass</code>. Vos données sont enregistrées à côté.</p></div></li>
+        <li data-reveal style="--d:3"><span class="step-n">3</span><div><h3>Ouvrez-le</h3><p>Double-cliquez. Si Windows indique avoir protégé votre ordinateur, choisissez Informations complémentaires, puis Exécuter quand même.</p></div></li>
+      </ol>
+      <p class="note" data-reveal style="--d:4">Sous Windows, il faut Microsoft Edge WebView2 Runtime, déjà présent dans Windows 11. <a href="https://github.com/danny19862025/glass-dashboard/tree/linux-test-install#install">Guide d’installation complet</a></p>
+    </section>
+    <section class="band support" id="support">
+      <div data-reveal>
+        <h2>Gratuit.</h2>
+        <p>Glass n’a ni prix, ni compte, ni publicité. S’il gagne sa place sur votre bureau, vous pouvez m’offrir un café.</p>
+      </div>
+      <div class="bmc" data-reveal style="--d:1">
+        <script src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="danny1986" data-color="#FFDD00" data-emoji="☕" data-font="Comic" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff"></script>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <a class="mark" href="#top" aria-label="Glass, retour en haut">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7.5h12M6 12h12M6 16.5h12"/></svg> Glass
+    </a>
+    <p>Écrit en Rust par <a href="https://github.com/danny19862025">danny19862025</a>.</p>
+    <nav aria-label="Autres liens">
+      <a href="https://github.com/danny19862025/glass-dashboard">GitHub</a>
+      <a href="https://github.com/danny19862025/glass-dashboard/releases">Versions</a>
+      <a href="https://buymeacoffee.com/danny1986">Offrez-moi un café</a>
+      <a href="privacy.html">Politique de confidentialité</a>
+    </nav>
+  </footer>
+
+  <script type="application/json" id="js-text">{
+ "Copied": "Copié",
+ "Select & copy": "Sélectionnez et copiez"
+}</script>
+  <script src="../i18n.js"></script>
+  <script src="../site.js"></script>
+</body>
+</html>

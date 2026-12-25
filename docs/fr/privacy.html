@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Politique de confidentialité : Glass</title>
+  <meta name="description" content="Ce que la barre latérale Glass pour Windows lit, enregistre et envoie par internet.">
+  <link rel="icon" href="../icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500&display=swap">
+  <link rel="canonical" href="https://danny19862025.github.io/glass-dashboard/fr/privacy.html">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/glass-dashboard/privacy.html">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/glass-dashboard/fa/privacy.html">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/glass-dashboard/es/privacy.html">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/glass-dashboard/fr/privacy.html">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/glass-dashboard/de/privacy.html">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/glass-dashboard/pt/privacy.html">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/glass-dashboard/ar/privacy.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/glass-dashboard/zh/privacy.html">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/glass-dashboard/privacy.html">
+  <!-- /hreflang -->
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../lang.css">
+</head>
+<body>
+  <header class="top">
+    <a class="mark" href="./" aria-label="Accueil de Glass">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7.5h12M6 12h12M6 16.5h12"/></svg> Glass
+    </a>
+    <nav aria-label="Page">
+      <a href="./#inside">Ce qu’il contient</a>
+      <a href="./#install">Installer</a>
+      <a href="https://github.com/danny19862025/glass-dashboard">GitHub</a>
+    </nav>
+    <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: Français"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">Français</span></summary><ul><li><a href="../privacy.html" lang="en" hreflang="en">English</a></li><li><a href="../fa/privacy.html" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/privacy.html" lang="es" hreflang="es">Español</a></li><li><a href="../fr/privacy.html" lang="fr" hreflang="fr" aria-current="true">Français</a></li><li><a href="../de/privacy.html" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/privacy.html" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../ar/privacy.html" lang="ar" hreflang="ar">العربية</a></li><li><a href="../zh/privacy.html" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li></ul></details><!-- /languages -->
+  </header>
+
+  <main class="policy">
+    <h1>Politique de confidentialité</h1>
+    <p class="lead">Dernière mise à jour : 20 décembre 2026. Ce texte couvre l’application Glass, du Microsoft Store ou de GitHub.</p>
+
+    <h2>En bref</h2>
+    <p>Glass n’a ni compte, ni serveur propre, ni publicité, ni statistiques. Le développeur ne reçoit jamais ce que vous saisissez ni ce que Glass lit. Vos saisies sont enregistrées sur votre ordinateur, et les rares éléments qui passent par internet vont directement au service indiqué ci-dessous.</p>
+
+    <h2>Ce qui est enregistré sur votre ordinateur</h2>
+    <ul>
+      <li>Vos tâches, notes, sessions de concentration, contacts, villes, liens de calendrier et réglages, dans un fichier nommé <code>dashboard.json</code>.</li>
+      <li>La position du widget et les réglages du verre, dans <code>widget.json</code>.</li>
+      <li>Si vous connectez une messagerie, le mot de passe d’application, dans le Gestionnaire d’identification Windows. Il n’est jamais écrit dans les fichiers de données ni affiché dans les messages d’erreur.</li>
+    </ul>
+    <p>La version du Store garde ces fichiers dans son propre dossier, que Windows supprime à la désinstallation. La version GitHub les garde à côté de <code>Glass.exe</code>.</p>
+
+    <h2>Ce que Glass lit, seulement après activation</h2>
+    <ul>
+      <li><strong>Discussions IA récentes :</strong> seules les pages Claude, Gemini et ChatGPT sont cherchées dans une copie temporaire de votre historique Chrome ou Edge. Le reste n’est ni lu ni conservé.</li>
+      <li><strong>Messages récents :</strong> notifications Windows des messageries (WhatsApp, Telegram, Phone Link, Messenger, Signal, Discord). Windows demande d’abord votre autorisation. Elles restent en mémoire et ne sont jamais enregistrées.</li>
+      <li><strong>Musique :</strong> le titre, l’artiste et la position de lecture, via les commandes multimédias de Windows, et le volume du système.</li>
+    </ul>
+
+    <h2>Ce qui est envoyé par internet</h2>
+    <table>
+      <thead><tr><th scope="col">Fonction</th><th scope="col">Destinataire</th><th scope="col">Ce qui est envoyé</th></tr></thead>
+      <tbody>
+        <tr><td>Météo</td><td>Open-Meteo</td><td>La position des villes choisies et le nom de celles que vous cherchez.</td></tr>
+        <tr><td>Paroles</td><td>LRCLIB</td><td>Le titre et l’artiste, uniquement tant que le panneau Paroles est ouvert.</td></tr>
+        <tr><td>Calendriers</td><td>Votre fournisseur de calendrier</td><td>Une requête pour télécharger les liens de calendrier que vous avez ajoutés.</td></tr>
+        <tr><td>E-mail</td><td>Votre fournisseur de messagerie</td><td>Une connexion avec votre adresse et votre mot de passe d’application, puis une requête en lecture seule des en-têtes de vos 10 derniers e-mails.</td></tr>
+      </tbody>
+    </table>
+    <p>Chacun de ces services a sa propre politique de confidentialité. Glass n’envoie rien d’autre, et rien du tout au développeur.</p>
+
+    <h2>Les liens que Glass ouvre</h2>
+    <p>Les boutons WhatsApp, Telegram, Phone Link, Gmail, la page GitHub et similaires ouvrent ces applications ou votre navigateur. Ce qui s’y passe relève de la politique du service concerné.</p>
+
+    <h2>Supprimer vos données</h2>
+    <p>Déconnectez la messagerie dans Glass pour supprimer le mot de passe enregistré. Supprimez <code>dashboard.json</code> et <code>widget.json</code>, ou désinstallez la version du Store, pour effacer tout le reste.</p>
+
+    <h2>Enfants</h2>
+    <p>Glass ne collecte aucune information personnelle, y compris auprès des enfants.</p>
+
+    <h2>Modifications et questions</h2>
+    <p>Les modifications de cette politique sont publiées sur cette page et dans le <a href="https://github.com/danny19862025/glass-dashboard">dépôt GitHub</a> de l’application. Posez vos questions <a href="https://github.com/danny19862025/glass-dashboard/issues">en ouvrant une issue</a>.</p>
+  </main>
+
+  <footer class="foot">
+    <a class="mark" href="./" aria-label="Accueil de Glass">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7.5h12M6 12h12M6 16.5h12"/></svg> Glass
+    </a>
+    <p>Écrit en Rust par <a href="https://github.com/danny19862025">danny19862025</a>.</p>
+    <nav aria-label="Autres liens">
+      <a href="https://github.com/danny19862025/glass-dashboard">GitHub</a>
+      <a href="https://github.com/danny19862025/glass-dashboard/releases">Versions</a>
+      <a href="privacy.html">Politique de confidentialité</a>
+    </nav>
+  </footer>
+  <script type="application/json" id="js-text">{
+ "Copied": "Copié",
+ "Select & copy": "Sélectionnez et copiez"
+}</script>
+  <script src="../i18n.js"></script>
+</body>
+</html>

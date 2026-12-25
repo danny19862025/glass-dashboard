@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>隐私政策：Glass</title>
+  <meta name="description" content="Windows 侧边栏 Glass 会读取什么、保存什么，以及通过互联网发送什么。">
+  <link rel="icon" href="../icon.png">
+  <link rel="canonical" href="https://danny19862025.github.io/glass-dashboard/zh/privacy.html">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/glass-dashboard/privacy.html">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/glass-dashboard/fa/privacy.html">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/glass-dashboard/es/privacy.html">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/glass-dashboard/fr/privacy.html">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/glass-dashboard/de/privacy.html">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/glass-dashboard/pt/privacy.html">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/glass-dashboard/ar/privacy.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/glass-dashboard/zh/privacy.html">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/glass-dashboard/privacy.html">
+  <!-- /hreflang -->
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../lang.css">
+</head>
+<body>
+  <header class="top">
+    <a class="mark" href="./" aria-label="Glass 首页">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7.5h12M6 12h12M6 16.5h12"/></svg> Glass
+    </a>
+    <nav aria-label="页面">
+      <a href="./#inside">包含什么</a>
+      <a href="./#install">安装</a>
+      <a href="https://github.com/danny19862025/glass-dashboard">GitHub</a>
+    </nav>
+    <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: 简体中文"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">简体中文</span></summary><ul><li><a href="../privacy.html" lang="en" hreflang="en">English</a></li><li><a href="../fa/privacy.html" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/privacy.html" lang="es" hreflang="es">Español</a></li><li><a href="../fr/privacy.html" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/privacy.html" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/privacy.html" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../ar/privacy.html" lang="ar" hreflang="ar">العربية</a></li><li><a href="../zh/privacy.html" lang="zh-Hans" hreflang="zh-Hans" aria-current="true">简体中文</a></li></ul></details><!-- /languages -->
+  </header>
+
+  <main class="policy">
+    <h1>隐私政策</h1>
+    <p class="lead">最后更新：2026 年 12 月 20 日。适用于来自 Microsoft Store 或 GitHub 的 Glass 应用。</p>
+
+    <h2>简要说明</h2>
+    <p>Glass 没有账号、没有自己的服务器、没有广告，也没有统计分析。开发者不会收到你输入的任何内容或 Glass 读取的任何内容。你输入的内容保存在自己的电脑上，少数需要联网的数据会直接发送给下文列出的服务。</p>
+
+    <h2>保存在你电脑上的内容</h2>
+    <ul>
+      <li>你的任务、笔记、专注记录、联系人、天气城市、日历链接和设置，保存在名为 <code>dashboard.json</code> 的文件中。</li>
+      <li>小组件的位置和玻璃设置，保存在 <code>widget.json</code> 中。</li>
+      <li>如果连接了邮箱，应用专用密码会保存在 Windows 凭据管理器中。它不会写入数据文件，也不会出现在错误信息里。</li>
+    </ul>
+    <p>Store 版本把这些文件放在自己的应用文件夹中，卸载 Glass 时 Windows 会将其删除。GitHub 版本把它们放在 <code>Glass.exe</code> 旁边。</p>
+
+    <h2>Glass 在你开启后才会读取的内容</h2>
+    <ul>
+      <li><strong>最近的 AI 对话：</strong>只在 Chrome 或 Edge 历史记录的临时副本中查找 Claude、Gemini 和 ChatGPT 页面。其他历史不会被读取或保留。</li>
+      <li><strong>最近消息：</strong>来自消息应用（WhatsApp、Telegram、Phone Link、Messenger、Signal、Discord）的 Windows 通知。Windows 会先征求你的许可。这些内容只存在内存中，从不保存。</li>
+      <li><strong>音乐：</strong>从 Windows 媒体控件获取正在播放的标题、艺人和进度，以及系统音量。</li>
+    </ul>
+
+    <h2>通过互联网发送的内容</h2>
+    <table>
+      <thead><tr><th scope="col">功能</th><th scope="col">发送给</th><th scope="col">发送的内容</th></tr></thead>
+      <tbody>
+        <tr><td>天气</td><td>Open-Meteo</td><td>你选择的城市位置，以及你搜索的城市名称。</td></tr>
+        <tr><td>歌词</td><td>LRCLIB</td><td>歌曲名和艺人，仅在歌词面板打开时发送。</td></tr>
+        <tr><td>日历</td><td>你的日历服务商</td><td>下载你所添加日历链接的请求。</td></tr>
+        <tr><td>邮件</td><td>你的邮件服务商</td><td>用你的地址和应用专用密码登录，然后以只读方式请求最新 10 封邮件的标头。</td></tr>
+      </tbody>
+    </table>
+    <p>这些服务各有自己的隐私政策。Glass 不发送其他任何内容，也不会向开发者发送任何内容。</p>
+
+    <h2>Glass 打开的链接</h2>
+    <p>WhatsApp、Telegram、Phone Link、Gmail、GitHub 页面等按钮会打开相应应用或你的浏览器。那里发生的事情受该服务的政策约束。</p>
+
+    <h2>删除你的数据</h2>
+    <p>在 Glass 中断开邮箱即可删除已保存的密码。删除 <code>dashboard.json</code> 和 <code>widget.json</code>，或卸载 Store 版本，即可清除其余全部内容。</p>
+
+    <h2>儿童</h2>
+    <p>Glass 不收集任何人的个人信息，包括儿童。</p>
+
+    <h2>变更与疑问</h2>
+    <p>本政策的变更会发布在此页面以及应用的 <a href="https://github.com/danny19862025/glass-dashboard">GitHub 仓库</a>中。如有疑问，请在那里<a href="https://github.com/danny19862025/glass-dashboard/issues">提交 issue</a>。</p>
+  </main>
+
+  <footer class="foot">
+    <a class="mark" href="./" aria-label="Glass 首页">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7.5h12M6 12h12M6 16.5h12"/></svg> Glass
+    </a>
+    <p>由 <a href="https://github.com/danny19862025">danny19862025</a> 用 Rust 编写。</p>
+    <nav aria-label="其他链接">
+      <a href="https://github.com/danny19862025/glass-dashboard">GitHub</a>
+      <a href="https://github.com/danny19862025/glass-dashboard/releases">版本发布</a>
+      <a href="privacy.html">隐私政策</a>
+    </nav>
+  </footer>
+  <script type="application/json" id="js-text">{
+ "Copied": "已复制",
+ "Select & copy": "选中并复制"
+}</script>
+  <script src="../i18n.js"></script>
+</body>
+</html>

@@ -15,7 +15,7 @@ function show(tab) {
     t.tabIndex = t === tab ? 0 : -1;
   });
   const next = new Image();
-  next.src = `screenshots/${tab.dataset.shot}.jpg`;
+  next.src = new URL(`${tab.dataset.shot}.jpg`, shot.src).href;
   const swap = () => {
     shot.src = next.src;
     shot.alt = tab.dataset.alt;
@@ -170,10 +170,10 @@ document.querySelectorAll(".copy-btn").forEach((btn) => {
     try {
       await navigator.clipboard.writeText(target.textContent.trim());
       const prev = btn.textContent;
-      btn.textContent = "Copied";
+      btn.textContent = tr("Copied");
       setTimeout(() => { btn.textContent = prev; }, 1600);
     } catch {
-      btn.textContent = "Select & copy";
+      btn.textContent = tr("Select & copy");
     }
   });
 });

@@ -1,0 +1,143 @@
+1 | Glass: una barra lateral flotante para tu escritorio de Windows
+2 | Glass pliega tus tareas, temporizador, calendario, tiempo, chats de IA, mensajes y música en una cápsula de cristal que flota sobre tu fondo de Windows. Gratis, 9 MB, sin instalador.
+3 | <1/> Glass
+4 | Glass, volver arriba
+5 | Qué incluye
+6 | Instalar
+7 | Privacidad
+9 | Página
+10 | Descargar
+11 | Tu escritorio, plegado en una lámina de cristal.
+12 | Glass es una barra lateral que flota sobre tu fondo de Windows. Tareas, temporizador de concentración, calendario, tiempo, chats de IA, mensajes, correo y música están a un clic y luego se pliegan en una fina cápsula.
+14 | <1/> Descargar Glass.exe
+15 | <1/> macOS (prueba)
+16 | <1/> Linux (prueba)
+17 | 9 MB, sin instalador
+18 | Windows, macOS y Linux
+19 | Sin cuenta
+20 | De un vistazo
+21 | Glass abierto en Inicio: tareas pendientes y hechas, minutos de concentración, un temporizador de 25 minutos y un gráfico de 7 días
+22 | Recorre la app real
+23 | Inicio
+24 | Concentración
+25 | Modo concentración: un anillo de cuenta atrás, la tarea en curso, Pausa y Detener
+26 | Tareas
+27 | Tareas: tres pendientes y dos marcadas
+28 | Calendario
+29 | Calendario: vista mensual con los días de concentración marcados
+30 | Tiempo
+31 | Tiempo: Londres con previsión de 5 días, además de Tokio y Nueva York
+33 | IA: botones de Claude, Gemini y ChatGPT con chats fijados
+34 | Mensajes
+35 | Mensajes: WhatsApp, Telegram, Phone Link y Google Messages, un mensaje rápido y contactos
+36 | Correo
+37 | Correo: conecta Gmail, iCloud, Yahoo o cualquier buzón IMAP con una contraseña de aplicación
+38 | Música
+39 | Música: una pista en reproducción con reproducir y pausar, barra de tiempo, volumen y letra
+40 | La mayoría de los paneles quieren su propia pestaña del navegador. Glass vive en el escritorio que ya miras, ocupa 84 píxeles plegado y se abre hacia el centro de la pantalla desde cualquiera de los bordes.
+41 | Modo concentración
+42 | Elige 15, 25 o 50 minutos. Las demás secciones se apartan, un sonido marca el final y empieza solo un breve descanso. Uno de cada cuatro dura 15 minutos, y la barra plegada muestra la cuenta atrás.
+43 | Minutos registrados por día
+44 | Tareas y notas
+45 | Añade, marca y busca. Un punto en la barra indica que aún queda algo pendiente.
+46 | Ctrl+Enter guarda una nota
+47 | Pega el enlace iCal de Google, iCloud u Outlook. Incluye los eventos repetidos.
+48 | Hasta 10 calendarios
+49 | Previsión de 5 días para tu ciudad y tiempo actual en cinco más, en °C o °F.
+50 | De Open-Meteo
+51 | Chats de IA
+52 | Abre Claude, Gemini o ChatGPT, fija los chats a los que vuelves y ve los más recientes.
+53 | Lee el historial de Chrome o Edge
+54 | WhatsApp, Telegram, Phone Link y Google Messages. Escribe un mensaje rápido y envíalo por WhatsApp.
+55 | Los recientes, desde las notificaciones
+56 | Tus 10 correos más nuevos de Gmail, iCloud, Yahoo o cualquier buzón IMAP, solo lectura.
+57 | La contraseña se queda en Windows
+58 | Lo que suene en Windows: reproducir y pausar, saltar, avanzar, volumen y letra sincronizada.
+60 | Una barra lateral, o una barra horizontal.
+61 | Colócala en el borde izquierdo o derecho, o conviértela en una barra arriba o abajo de la pantalla. El panel siempre se abre hacia el centro, no tapa la barra de tareas y Glass recuerda dónde lo dejaste.
+62 | <1>Fíjala</1> sobre las demás ventanas, o deja que quede detrás, en el escritorio.
+63 | <1>Tiñe</1> el cristal, de totalmente transparente a esmerilado para fondos recargados.
+64 | <1>Iníciala</1> cada vez que entres en Windows.
+65 | Glass como barra horizontal en la parte superior de la pantalla, con el panel del tiempo abierto debajo
+66 | Sin registros.
+67 | Tus tareas, notas, contactos y ajustes se guardan en un archivo junto a la app. Glass solo se conecta a internet en estos casos:
+68 | La posición de las ciudades que eliges, enviada a Open-Meteo.
+69 | Letras
+70 | El título y el artista de la canción, enviados a LRCLIB mientras el panel de letras está abierto.
+71 | Calendarios
+72 | La descarga de los calendarios que conectas, desde tu propio proveedor.
+73 | Un inicio de sesión de solo lectura en tu proveedor de correo para obtener las cabeceras de tus 10 correos más nuevos.
+74 | Los chats y mensajes recientes están desactivados hasta que los actives, se leen en tu PC y nunca se guardan. <1>Política de privacidad completa</1>
+75 | Instálalo en un minuto.
+76 | Windows 10 y 11
+77 | Microsoft Store o exe independiente
+78 | Instala desde Microsoft Store para tener actualizaciones automáticas sin avisos de SmartScreen, o descarga el exe portátil de 9 MB.
+79 | <1/> Obtener en Microsoft Store
+80 | <1/> Glass.exe (9 MB)
+81 | macOS <1>Instalación de prueba</1>
+82 | Compilado desde la rama <1>macos-test-install</1>
+83 | Compila desde el código y crea <1>Glass.app</1> en <2>/Applications</2>. Necesita Xcode Command Line Tools y Rust.
+84 | Copiar
+85 | Copiar el comando de instalación de macOS
+86 | Los datos se guardan en <1>~/Library/Application Support/Glass</1>. <2>Rama y guía de macOS</2>
+87 | Linux <1>Instalación de prueba</1>
+88 | Compilado desde la rama <1>linux-test-install</1>
+89 | Compila desde el código e instala <1>glass-dashboard</1>, su icono y un acceso directo en <2>~/.local</2>. Necesita Rust, GTK 3, WebKit2GTK 4.1 y OpenSSL.
+90 | Copiar el comando de instalación de Linux
+91 | Los datos se guardan en <1>~/.local/share/glass</1>. <2>Rama de Linux y dependencias por distribución</2>
+92 | Instala desde <1>Microsoft Store</1> o descarga <2>Glass.exe</2> (9 MB).
+93 | Dale una carpeta
+94 | Mueve el exe independiente a un sitio fijo, como <1>Documents\Glass</1>. Tus datos se guardan a su lado.
+95 | Ábrelo
+96 | Haz doble clic. Si Windows avisa de que protegió tu PC con el exe independiente, elige Más información y luego Ejecutar de todas formas.
+97 | En Windows necesita Microsoft Edge WebView2 Runtime, ya incluido en Windows 11. <1>Guía de instalación completa</1>
+98 | De uso gratuito.
+99 | Glass no tiene precio, cuenta ni anuncios. Si se gana un lugar en tu escritorio, puedes invitarme a un café.
+100 | Escrito en Rust por <1>danny19862025</1>.
+101 | Versiones
+102 | Invítame a un café
+103 | Política de privacidad
+104 | Otros enlaces
+105 | Política de privacidad: Glass
+106 | Qué lee la barra lateral Glass para Windows, qué guarda y qué envía por internet.
+107 | Inicio de Glass
+108 | Última actualización: 20 de diciembre de 2026. Se aplica a la app Glass, tanto de Microsoft Store como de GitHub.
+109 | En pocas palabras
+110 | Glass no tiene cuentas, servidor propio, anuncios ni analíticas. El desarrollador nunca recibe nada de lo que escribes ni de lo que Glass lee. Lo que introduces se guarda en tu ordenador, y lo poco que pasa por internet va directo al servicio indicado más abajo.
+111 | Qué se guarda en tu ordenador
+112 | Tus tareas, notas, sesiones de concentración, contactos, ciudades, enlaces de calendario y ajustes, en un archivo llamado <1>dashboard.json</1>.
+113 | La posición del widget y los ajustes del cristal, en <1>widget.json</1>.
+114 | Si conectas el correo, la contraseña de aplicación, en el Administrador de credenciales de Windows. Nunca se escribe en los archivos de datos ni aparece en los mensajes de error.
+115 | La versión de la Store guarda estos archivos en su propia carpeta, que Windows borra al desinstalar Glass. La versión de GitHub los guarda junto a <1>Glass.exe</1>.
+116 | Qué lee Glass, solo cuando lo activas
+117 | <1>Chats de IA recientes:</1> se buscan solo páginas de Claude, Gemini y ChatGPT en una copia temporal de tu historial de Chrome o Edge. El resto del historial no se lee ni se conserva.
+118 | <1>Mensajes recientes:</1> notificaciones de Windows de apps de mensajería (WhatsApp, Telegram, Phone Link, Messenger, Signal, Discord). Windows te pide permiso antes. Se mantienen en memoria y nunca se guardan.
+119 | <1>Música:</1> el título, el artista y la posición de lo que suena, desde los controles multimedia de Windows, y el volumen del sistema.
+120 | Qué se envía por internet
+121 | Función
+122 | Se envía a
+123 | Qué se envía
+125 | La posición de las ciudades que eliges y los nombres de las que buscas.
+127 | El título y el artista de la canción, solo mientras el panel de letras está abierto.
+128 | Tu proveedor de calendario
+129 | Una petición para descargar los enlaces de calendario que añadiste.
+130 | Tu proveedor de correo
+131 | Un inicio de sesión con tu dirección y contraseña de aplicación, y después una petición de solo lectura de las cabeceras de tus 10 correos más nuevos.
+132 | Cada uno de estos servicios tiene su propia política de privacidad. Glass no envía nada más, y nada en absoluto al desarrollador.
+133 | Enlaces que abre Glass
+134 | Los botones de WhatsApp, Telegram, Phone Link, Gmail, la página de GitHub y similares abren esas apps o tu navegador. Lo que ocurra allí se rige por la política de ese servicio.
+135 | Eliminar tus datos
+136 | Desconecta el correo en Glass para borrar la contraseña guardada. Borra <1>dashboard.json</1> y <2>widget.json</2>, o desinstala la versión de la Store, para eliminar todo lo demás.
+137 | Menores
+138 | Glass no recopila información personal de nadie, incluidos los menores.
+139 | Cambios y preguntas
+140 | Los cambios de esta política se publican en esta página y en el <1>repositorio de GitHub</1> de la app. Haz tus preguntas <2>abriendo una incidencia</2> allí.
+141 | Copiado
+142 | Selecciona y copia
+143 | <1>Minimízala</1> a un solo botón cuando quieras recuperar el escritorio.
+144 | El aspecto Animated: el panel sale de la barra lateral, cambian las secciones y el panel se pliega de nuevo
+145 | Quieto o en movimiento.
+146 | Glass es discreto por defecto. Elige Animated en los ajustes y el panel sale de detrás de la barra, la luz recorre su borde y unas chispas siguen al puntero.
+147 | <1>Descansa</1> unos 8 segundos después de que el puntero deje de moverse sobre él, para ahorrar energía.
+148 | <1>Sigue apagado</1> si has desactivado los efectos de animación en los ajustes del sistema.
+149 | <1>Nuevo en 0.1.7</1> para Windows y Linux.
