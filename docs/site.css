@@ -117,6 +117,8 @@ code { font: 500 0.92em/1 ui-monospace, "Cascadia Mono", Consolas, monospace; co
 .layouts { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
 .layouts-copy { display: flex; flex-direction: column; gap: 22px; }
 .layouts-shot { border-radius: 26px; box-shadow: 0 0 0 1px var(--hair), 0 40px 80px -44px #000; }
+.motion { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); padding-top: 0; }
+.motion-clip { justify-self: center; width: min(100%, 360px); height: auto; border-radius: 30px; box-shadow: 0 0 0 1px var(--hair), 0 40px 80px -44px #000; }
 .facts { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--hair); }
 .facts li { padding: 14px 0; border-bottom: 1px solid var(--hair); color: var(--ink-2); }
 .facts strong { color: var(--ink); font-weight: 600; }
@@ -257,7 +259,7 @@ code { font: 500 0.92em/1 ui-monospace, "Cascadia Mono", Consolas, monospace; co
 .statement .word.lit { opacity: 1; }
 
 @media (max-width: 960px) {
-  .hero, .layouts, .privacy, .platform-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero, .layouts, .motion, .privacy, .platform-grid { grid-template-columns: minmax(0, 1fr); }
   .privacy .note { grid-column: 1; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tile-lead { grid-column: span 2; grid-row: auto; }

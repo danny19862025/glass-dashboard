@@ -135,8 +135,20 @@ function followScroll() {
   update();
 }
 
+// The Animated clip plays only while it is on screen.
+function playInView(clip) {
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return clip.pause();
+    // A browser may refuse to start it; the clip's own play button still works.
+    clip.play().catch((err) => console.info("The clip did not start by itself:", err.message));
+  }, { threshold: 0.4 }).observe(clip);
+}
+
 revealOnScroll();
-if (!reduceMotion.matches) followScroll();
+if (!reduceMotion.matches) {
+  followScroll();
+  playInView(document.getElementById("motion-clip"));
+}
 
 tabs.forEach((tab, i) => {
   tab.tabIndex = i === 0 ? 0 : -1;

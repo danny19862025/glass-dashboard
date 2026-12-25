@@ -187,6 +187,15 @@ half of the screen.
 
 <p align="center"><img src="docs/screenshots/horizontal.jpg" alt="Glass as a horizontal bar with the Weather panel open below it" width="620"></p>
 
+### Animated look
+
+Settings > Animation has two choices. **Standard** is the quiet look. **Animated**
+slides the panel out from the sidebar, runs light around its edge and trails
+sparks behind the pointer. It rests about 8 seconds after the pointer stops
+moving over Glass.
+
+<p align="center"><img src="docs/screenshots/animated.jpg" alt="The Animated look with Home open: tinted glass, a lit edge and coloured chart bars" width="300"></p>
+
 ## Sections
 
 ### Home and focus timer
