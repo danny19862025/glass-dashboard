@@ -14,6 +14,8 @@ pub struct Placement {
     pub on_top: bool,
     /// Glass tint from the Settings slider, 0 (fully transparent) to 100.
     pub tint: u8,
+    /// The Animated look from Settings; off is the standard one.
+    pub animated: bool,
     pub orientation: Orientation,
 }
 
@@ -280,7 +282,7 @@ fn past_middle(window: &Window, horizontal: bool) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{Layout, Orientation, Rect, RAIL_WIDTH};
+    use super::{Layout, Orientation, Rect, RAIL_WIDTH, Placement};
 
     fn layout(orientation: Orientation, open: bool, flipped: bool) -> Layout {
         Layout { open, flipped, orientation, minimized: false }
@@ -328,5 +330,15 @@ mod tests {
     fn folded_widget_is_just_the_sidebar() {
         let folded = layout(Orientation::Vertical, false, true);
         assert_eq!(folded.rail(), Rect { x: 0.0, y: 0.0, w: RAIL_WIDTH, h: 800.0 });
+    }
+
+    #[test]
+    fn layout_files_from_before_the_animated_option_stay_standard() {
+        let old: Placement = serde_json::from_str(r#"{"x":10,"y":20,"on_top":true,"tint":40}"#).unwrap();
+        assert!(!old.animated);
+        assert_eq!((old.x, old.tint), (Some(10), 40));
+
+        let saved = serde_json::to_string(&Placement { animated: true, ..old }).unwrap();
+        assert!(serde_json::from_str::<Placement>(&saved).unwrap().animated);
     }
 }

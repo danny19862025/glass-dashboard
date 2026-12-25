@@ -21,19 +21,25 @@ function toggleView(name) {
     collapse();
     return;
   }
-  const wasClosed = currentView === null;
+  const last = currentView;
+  const wasClosed = last === null;
   currentView = name;
+  motion.cancelFold();
   showView(name);
+  motion.arrive(name, last);
   if (name === "search") $("search-input").focus();
   if (!wasClosed) return;
   if (window.ipc) sendShell("open");
   else window.glassLayout(true, false, undefined, false);
 }
 
+// The window shrinks at once, so the Animated look folds the panel first.
 function collapse() {
   currentView = null;
-  window.glassLayout(false, document.body.classList.contains("rail-right"));
-  sendShell("collapse");
+  motion.fold(() => {
+    window.glassLayout(false, document.body.classList.contains("rail-right"));
+    sendShell("collapse");
+  });
 }
 
 // Minimized, only the arrow button is left; clicking it again brings the sidebar back.
@@ -206,6 +212,7 @@ function bindShell() {
   const shell = window.__glass || {};
   bindStartup(shell);
   bindLayoutToggle(shell);
+  bindMotion(shell);
 
   document.querySelectorAll(".rail-btn[data-view]").forEach((btn) => {
     btn.addEventListener("click", () => toggleView(btn.dataset.view));

@@ -182,6 +182,7 @@ function renderTimer() {
   $("rail-timer-text").textContent = left >= 60 ? String(Math.ceil(left / 60)) : `${left}s`;
   $("rail-progress").style.strokeDashoffset = RAIL_RING_LENGTH * fraction;
   $("rail-timer").title = `${onBreak ? "Break" : "Focus"}: ${clock(left)} left`;
+  if (running) motion.timerTick(fraction);
   document.title = running ? `${clock(left)} · Glass` : "Glass";
 }
 

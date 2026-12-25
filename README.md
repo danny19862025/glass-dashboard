@@ -342,6 +342,9 @@ The music button turns blue while something is playing.
 
 - **Profile picture** or a coloured initial.
 - **Layout:** vertical sidebar or horizontal bar.
+- **Animation:** Standard, or Animated, where the panel slides out from the sidebar
+  with light running around its edge and sparks behind the pointer. Animated stays
+  off while Windows has animation effects turned off.
 - **Open when I sign in:** starts Glass with Windows.
 - **Calendars:** connect and remove calendars.
 - **Your name**, used in the greeting.
