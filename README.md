@@ -92,6 +92,9 @@ sudo pacman -S base-devel pkgconf gtk3 webkit2gtk-4.1 openssl
 
 # openSUSE
 sudo zypper install gcc pkg-config gtk3-devel webkit2gtk3-devel libopenssl-devel
+
+# Gentoo
+sudo emerge --ask --noreplace virtual/pkgconfig x11-libs/gtk+:3 net-libs/webkit-gtk:4.1 dev-libs/openssl
 ```
 
 **2. Run the Linux test installer:**
