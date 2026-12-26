@@ -243,7 +243,10 @@ fn main() -> wry::Result<()> {
         .or_else(|| widget::default_position(&window, &layout));
     if let Some(pos) = start {
         let rail = widget::fit_on_monitor(&window, &layout, pos);
-        window.set_outer_position(layout.window_for_rail(&window, rail));
+        let corner = layout.window_for_rail(&window, rail);
+        window.set_outer_position(corner);
+        #[cfg(target_os = "linux")]
+        shape::place_when_shown(&window, corner);
     }
     set_layer(&window, placement.on_top);
 

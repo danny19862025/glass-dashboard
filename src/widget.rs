@@ -6,7 +6,7 @@ use tao::window::Window;
 
 /// Where the widget sits and whether it floats over other windows.
 /// Kept apart from the dashboard data so a bad layout file never touches it.
-#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Placement {
     pub x: Option<i32>,
@@ -17,6 +17,21 @@ pub struct Placement {
     /// The Animated look from Settings; off is the standard one.
     pub animated: bool,
     pub orientation: Orientation,
+}
+
+impl Default for Placement {
+    /// A new install floats on top on Linux, where a widget behind every other
+    /// window looks as if the app never opened.
+    fn default() -> Self {
+        Self {
+            x: None,
+            y: None,
+            on_top: cfg!(target_os = "linux"),
+            tint: 0,
+            animated: false,
+            orientation: Orientation::default(),
+        }
+    }
 }
 
 impl Placement {

@@ -897,6 +897,7 @@ dependencies = [
  "chrono",
  "chrono-tz",
  "gdk",
+ "gdkx11",
  "gtk",
  "imap",
  "mail-parser",
@@ -912,6 +913,7 @@ dependencies = [
  "windows-sys 0.101.0",
  "winresource",
  "wry",
+ "x11-dl",
 ]
 
 [[package]]

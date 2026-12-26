@@ -139,6 +139,75 @@ pub fn without_shape(window: &Window, layout: &Layout, f: impl FnOnce()) {
     apply(window, layout, None);
 }
 
+/// Puts the window's corner at `pos` again once it is on screen. The window has
+/// invisible room for the panel on both sides, so a sidebar at the screen edge
+/// puts part of it off-screen, and KWin moves such a window back when it first
+/// shows. KWin leaves it alone when the move is asked for the way a pager does.
+#[cfg(target_os = "linux")]
+pub fn place_when_shown(window: &Window, pos: PhysicalPosition<i32>) {
+    use gtk::glib::{object::Cast, Propagation};
+    use gtk::prelude::{WidgetExt, WidgetExtManual};
+    use tao::platform::unix::WindowExtUnix;
+
+    let placed = std::cell::Cell::new(false);
+    window.gtk_window().connect_map_event(move |gtk_win, _| {
+        // Native Wayland has no X11 window and no way to place one.
+        if let Some(x11) = gtk_win.window().and_then(|w| w.downcast::<gdkx11::X11Window>().ok()) {
+            if !placed.replace(true) {
+                if let Err(e) = move_as_pager(x11.xid(), pos) {
+                    eprintln!("could not place the widget: {e}");
+                }
+            }
+        }
+        Propagation::Proceed
+    });
+}
+
+/// Sends the window manager a `_NET_MOVERESIZE_WINDOW` request for `xid`.
+#[cfg(target_os = "linux")]
+fn move_as_pager(xid: std::ffi::c_ulong, pos: PhysicalPosition<i32>) -> Result<(), String> {
+    use std::ffi::c_long;
+    use x11_dl::xlib;
+
+    const NORTH_WEST: c_long = 1;
+    const HAS_X_AND_Y: c_long = (1 << 8) | (1 << 9);
+    const FROM_PAGER: c_long = 2 << 12;
+
+    let x = xlib::Xlib::open().map_err(|e| e.to_string())?;
+    // SAFETY: plain Xlib calls on a connection opened and closed here; the name
+    // is NUL-terminated and `event` outlives the call that reads it.
+    unsafe {
+        let display = (x.XOpenDisplay)(std::ptr::null());
+        if display.is_null() {
+            return Err(String::from("no X11 display"));
+        }
+        let mut data = xlib::ClientMessageData::new();
+        data.set_long(0, NORTH_WEST | HAS_X_AND_Y | FROM_PAGER);
+        data.set_long(1, c_long::from(pos.x));
+        data.set_long(2, c_long::from(pos.y));
+        let mut event = xlib::XEvent {
+            client_message: xlib::XClientMessageEvent {
+                type_: xlib::ClientMessage,
+                serial: 0,
+                send_event: xlib::True,
+                display,
+                window: xid,
+                message_type: (x.XInternAtom)(display, c"_NET_MOVERESIZE_WINDOW".as_ptr(), xlib::False),
+                format: 32,
+                data,
+            },
+        };
+        let root = (x.XDefaultRootWindow)(display);
+        let mask = xlib::SubstructureRedirectMask | xlib::SubstructureNotifyMask;
+        let sent = (x.XSendEvent)(display, root, xlib::False, mask, &mut event);
+        (x.XCloseDisplay)(display);
+        if sent == 0 {
+            return Err(String::from("the request could not be sent"));
+        }
+    }
+    Ok(())
+}
+
 #[cfg(target_os = "linux")]
 pub fn apply(window: &Window, layout: &Layout, to: Option<PhysicalPosition<i32>>) {
     use gtk::cairo::{RectangleInt, Region};

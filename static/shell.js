@@ -184,16 +184,15 @@ function bindLayoutToggle(shell) {
   });
 }
 
-// Minimized, this button is all that shows, so it also moves the widget. The
-// drag only starts once the pointer has really moved, to leave clicks alone.
-function bindMinimize() {
-  const btn = $("minimize");
+// The whole sidebar moves the widget, buttons included. The drag only starts
+// once the pointer has really moved, to leave clicks alone.
+function bindRailDrag() {
+  const rail = document.querySelector(".rail");
   let pressed = null;
   let dragged = false;
-  btn.addEventListener("mousedown", (e) => {
+  rail.addEventListener("mousedown", (e) => {
     dragged = false;
-    if (e.button !== 0 || !document.body.classList.contains("minimized")) return;
-    pressed = { x: e.screenX, y: e.screenY };
+    pressed = e.button === 0 ? { x: e.screenX, y: e.screenY } : null;
   });
   window.addEventListener("mousemove", (e) => {
     if (!pressed) return;
@@ -206,12 +205,16 @@ function bindMinimize() {
     dragged = true;
     sendShell("drag");
   });
-  btn.addEventListener("click", (e) => {
+  // Caught on the way down, before the button under the pointer sees it.
+  rail.addEventListener("click", (e) => {
     pressed = null;
     // detail is 0 for a keyboard press, which never follows a drag.
-    if (dragged && e.detail > 0) return;
-    toggleMinimized();
-  });
+    if (!dragged || e.detail === 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+  // The profile picture would otherwise start an image drag instead.
+  rail.addEventListener("dragstart", (e) => e.preventDefault());
 }
 
 function bindShell() {
@@ -233,8 +236,9 @@ function bindShell() {
   bindGlassSettings(shell);
   $("close").addEventListener("click", () => sendShell("close"));
 
-  bindMinimize();
-  document.querySelectorAll("[data-drag]").forEach((region) => {
+  $("minimize").addEventListener("click", toggleMinimized);
+  bindRailDrag();
+  document.querySelectorAll(".head[data-drag]").forEach((region) => {
     region.addEventListener("mousedown", (e) => {
       if (e.button !== 0 || e.target.closest("button")) return;
       e.preventDefault();
