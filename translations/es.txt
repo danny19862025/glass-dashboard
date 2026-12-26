@@ -141,3 +141,7 @@
 147 | <1>Descansa</1> unos 8 segundos después de que el puntero deje de moverse sobre él, para ahorrar energía.
 148 | <1>Sigue apagado</1> si has desactivado los efectos de animación en los ajustes del sistema.
 149 | <1>Nuevo en 0.1.7</1> para Windows y Linux.
+150 | 1. Instala las bibliotecas de tu distribución y <1>Rust</1>.
+151 | Distribución de Linux
+152 | Copiar el comando de tu distribución
+153 | 2. Compila e instala Glass.

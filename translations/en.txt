@@ -147,3 +147,7 @@
 147 | <1>It rests</1> about 8 seconds after your pointer stops moving over it, to save power.
 148 | <1>It stays off</1> if you've turned off animation effects in your system settings.
 149 | <1>New in 0.1.7</1> for Windows and Linux.
+150 | 1. Install the libraries for your distro, plus <1>Rust</1>.
+151 | Linux distro
+152 | Copy the command for your distro
+153 | 2. Build and install Glass.

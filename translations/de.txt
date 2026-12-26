@@ -141,3 +141,7 @@
 147 | <1>Es ruht</1> etwa 8 Sekunden, nachdem sich der Mauszeiger darüber nicht mehr bewegt, um Strom zu sparen.
 148 | <1>Es bleibt aus</1>, wenn du Animationseffekte in den Systemeinstellungen abgeschaltet hast.
 149 | <1>Neu in 0.1.7</1> für Windows und Linux.
+150 | 1. Installiere die Bibliotheken für deine Distribution sowie <1>Rust</1>.
+151 | Linux-Distribution
+152 | Befehl für deine Distribution kopieren
+153 | 2. Glass kompilieren und installieren.

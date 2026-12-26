@@ -291,6 +291,21 @@
             </div>
           </div>
           <p>يُبنى من المصدر ويثبّت <code>glass-dashboard</code> وأيقونته واختصار سطح المكتب في <code>~/.local</code>. يحتاج إلى Rust وGTK 3 وWebKit2GTK 4.1 وOpenSSL.</p>
+          <div class="distro-step">
+            <p>1. ثبّت المكتبات اللازمة لتوزيعتك، إضافةً إلى <a href="https://rustup.rs/">Rust</a>.</p>
+            <select class="distro-pick" id="distro-pick" aria-label="توزيعة لينكس" autocomplete="off">
+              <option translate="no" data-command="sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libssl-dev">Debian / Ubuntu</option>
+              <option translate="no" data-command="sudo dnf install gcc pkgconf-pkg-config gtk3-devel webkit2gtk4.1-devel openssl-devel">Fedora</option>
+              <option translate="no" data-command="sudo pacman -S base-devel pkgconf gtk3 webkit2gtk-4.1 openssl">Arch / CachyOS</option>
+              <option translate="no" data-command="sudo zypper install gcc pkg-config gtk3-devel webkit2gtk3-devel libopenssl-devel">openSUSE</option>
+              <option translate="no" data-command="sudo emerge --ask --noreplace virtual/pkgconfig x11-libs/gtk+:3 net-libs/webkit-gtk:4.1 dev-libs/openssl">Gentoo</option>
+            </select>
+          </div>
+          <div class="cmd-box">
+            <pre><code id="deps-cmd">sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libssl-dev</code></pre>
+            <button type="button" class="copy-btn" data-copy="deps-cmd" aria-label="نسخ الأمر الخاص بتوزيعتك">نسخ</button>
+          </div>
+          <p>2. ابنِ Glass وثبّته.</p>
           <div class="cmd-box">
             <pre><code id="linux-cmd">curl -fsSL https://raw.githubusercontent.com/danny19862025/glass-dashboard/linux-test-install/packaging/install-linux.sh | bash</code></pre>
             <button type="button" class="copy-btn" data-copy="linux-cmd" aria-label="نسخ أمر التثبيت للينكس">نسخ</button>

@@ -291,6 +291,21 @@
             </div>
           </div>
           <p>从源代码编译，并把 <code>glass-dashboard</code>、图标和桌面条目安装到 <code>~/.local</code>。需要 Rust、GTK 3、WebKit2GTK 4.1 和 OpenSSL。</p>
+          <div class="distro-step">
+            <p>1. 安装你的发行版所需的库，以及 <a href="https://rustup.rs/">Rust</a>。</p>
+            <select class="distro-pick" id="distro-pick" aria-label="Linux 发行版" autocomplete="off">
+              <option translate="no" data-command="sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libssl-dev">Debian / Ubuntu</option>
+              <option translate="no" data-command="sudo dnf install gcc pkgconf-pkg-config gtk3-devel webkit2gtk4.1-devel openssl-devel">Fedora</option>
+              <option translate="no" data-command="sudo pacman -S base-devel pkgconf gtk3 webkit2gtk-4.1 openssl">Arch / CachyOS</option>
+              <option translate="no" data-command="sudo zypper install gcc pkg-config gtk3-devel webkit2gtk3-devel libopenssl-devel">openSUSE</option>
+              <option translate="no" data-command="sudo emerge --ask --noreplace virtual/pkgconfig x11-libs/gtk+:3 net-libs/webkit-gtk:4.1 dev-libs/openssl">Gentoo</option>
+            </select>
+          </div>
+          <div class="cmd-box">
+            <pre><code id="deps-cmd">sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libssl-dev</code></pre>
+            <button type="button" class="copy-btn" data-copy="deps-cmd" aria-label="复制适用于你的发行版的命令">复制</button>
+          </div>
+          <p>2. 编译并安装 Glass。</p>
           <div class="cmd-box">
             <pre><code id="linux-cmd">curl -fsSL https://raw.githubusercontent.com/danny19862025/glass-dashboard/linux-test-install/packaging/install-linux.sh | bash</code></pre>
             <button type="button" class="copy-btn" data-copy="linux-cmd" aria-label="复制 Linux 安装命令">复制</button>

@@ -163,6 +163,11 @@ tabs.forEach((tab, i) => {
   });
 });
 
+// The Linux card shows the dependency command for the chosen distro.
+document.getElementById("distro-pick").addEventListener("change", (e) => {
+  document.getElementById("deps-cmd").textContent = e.target.selectedOptions[0].dataset.command;
+});
+
 document.querySelectorAll(".copy-btn").forEach((btn) => {
   btn.addEventListener("click", async () => {
     const target = document.getElementById(btn.dataset.copy);

@@ -294,6 +294,21 @@
             </div>
           </div>
           <p>Compila desde el código e instala <code>glass-dashboard</code>, su icono y un acceso directo en <code>~/.local</code>. Necesita Rust, GTK 3, WebKit2GTK 4.1 y OpenSSL.</p>
+          <div class="distro-step">
+            <p>1. Instala las bibliotecas de tu distribución y <a href="https://rustup.rs/">Rust</a>.</p>
+            <select class="distro-pick" id="distro-pick" aria-label="Distribución de Linux" autocomplete="off">
+              <option translate="no" data-command="sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libssl-dev">Debian / Ubuntu</option>
+              <option translate="no" data-command="sudo dnf install gcc pkgconf-pkg-config gtk3-devel webkit2gtk4.1-devel openssl-devel">Fedora</option>
+              <option translate="no" data-command="sudo pacman -S base-devel pkgconf gtk3 webkit2gtk-4.1 openssl">Arch / CachyOS</option>
+              <option translate="no" data-command="sudo zypper install gcc pkg-config gtk3-devel webkit2gtk3-devel libopenssl-devel">openSUSE</option>
+              <option translate="no" data-command="sudo emerge --ask --noreplace virtual/pkgconfig x11-libs/gtk+:3 net-libs/webkit-gtk:4.1 dev-libs/openssl">Gentoo</option>
+            </select>
+          </div>
+          <div class="cmd-box">
+            <pre><code id="deps-cmd">sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libssl-dev</code></pre>
+            <button type="button" class="copy-btn" data-copy="deps-cmd" aria-label="Copiar el comando de tu distribución">Copiar</button>
+          </div>
+          <p>2. Compila e instala Glass.</p>
           <div class="cmd-box">
             <pre><code id="linux-cmd">curl -fsSL https://raw.githubusercontent.com/danny19862025/glass-dashboard/linux-test-install/packaging/install-linux.sh | bash</code></pre>
             <button type="button" class="copy-btn" data-copy="linux-cmd" aria-label="Copiar el comando de instalación de Linux">Copiar</button>

@@ -294,6 +294,21 @@
             </div>
           </div>
           <p>Compile les sources et installe <code>glass-dashboard</code>, son icône et un lanceur dans <code>~/.local</code>. Nécessite Rust, GTK 3, WebKit2GTK 4.1 et OpenSSL.</p>
+          <div class="distro-step">
+            <p>1. Installez les bibliothèques de votre distribution, ainsi que <a href="https://rustup.rs/">Rust</a>.</p>
+            <select class="distro-pick" id="distro-pick" aria-label="Distribution Linux" autocomplete="off">
+              <option translate="no" data-command="sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libssl-dev">Debian / Ubuntu</option>
+              <option translate="no" data-command="sudo dnf install gcc pkgconf-pkg-config gtk3-devel webkit2gtk4.1-devel openssl-devel">Fedora</option>
+              <option translate="no" data-command="sudo pacman -S base-devel pkgconf gtk3 webkit2gtk-4.1 openssl">Arch / CachyOS</option>
+              <option translate="no" data-command="sudo zypper install gcc pkg-config gtk3-devel webkit2gtk3-devel libopenssl-devel">openSUSE</option>
+              <option translate="no" data-command="sudo emerge --ask --noreplace virtual/pkgconfig x11-libs/gtk+:3 net-libs/webkit-gtk:4.1 dev-libs/openssl">Gentoo</option>
+            </select>
+          </div>
+          <div class="cmd-box">
+            <pre><code id="deps-cmd">sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libssl-dev</code></pre>
+            <button type="button" class="copy-btn" data-copy="deps-cmd" aria-label="Copier la commande de votre distribution">Copier</button>
+          </div>
+          <p>2. Compilez et installez Glass.</p>
           <div class="cmd-box">
             <pre><code id="linux-cmd">curl -fsSL https://raw.githubusercontent.com/danny19862025/glass-dashboard/linux-test-install/packaging/install-linux.sh | bash</code></pre>
             <button type="button" class="copy-btn" data-copy="linux-cmd" aria-label="Copier la commande d’installation Linux">Copier</button>

@@ -141,3 +141,7 @@
 147 | <1>Ele descansa</1> cerca de 8 segundos depois que o ponteiro para de se mover sobre ele, para economizar energia.
 148 | <1>Ele fica desligado</1> se você desativou os efeitos de animação nas configurações do sistema.
 149 | <1>Novo na 0.1.7</1> para Windows e Linux.
+150 | 1. Instale as bibliotecas da sua distribuição e o <1>Rust</1>.
+151 | Distribuição Linux
+152 | Copiar o comando da sua distribuição
+153 | 2. Compile e instale o Glass.

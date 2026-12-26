@@ -141,3 +141,7 @@
 147 | <1>Il se repose</1> environ 8 secondes après que le pointeur a cessé de bouger dessus, pour économiser l’énergie.
 148 | <1>Il reste désactivé</1> si vous avez coupé les effets d’animation dans les réglages du système.
 149 | <1>Nouveau dans la 0.1.7</1> pour Windows et Linux.
+150 | 1. Installez les bibliothèques de votre distribution, ainsi que <1>Rust</1>.
+151 | Distribution Linux
+152 | Copier la commande de votre distribution
+153 | 2. Compilez et installez Glass.
