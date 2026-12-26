@@ -38,6 +38,7 @@ check_deps() {
     echo "  Fedora:           sudo dnf install gcc pkgconf-pkg-config gtk3-devel webkit2gtk4.1-devel openssl-devel"
     echo "  Arch / CachyOS:   sudo pacman -S base-devel pkgconf gtk3 webkit2gtk-4.1 openssl"
     echo "  openSUSE:         sudo zypper install gcc pkg-config gtk3-devel webkit2gtk3-devel libopenssl-devel"
+    echo "  Gentoo:           sudo emerge --ask --noreplace virtual/pkgconfig x11-libs/gtk+:3 net-libs/webkit-gtk:4.1 dev-libs/openssl"
     echo ""
     echo "If cargo is missing, install Rust from https://rustup.rs"
     exit 1
