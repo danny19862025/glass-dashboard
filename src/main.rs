@@ -51,6 +51,7 @@ enum WidgetEvent {
     InboxAllow,
     Media(media::Command),
     Orient(Orientation),
+    Zoom(f64),
 }
 
 impl WidgetEvent {
@@ -76,6 +77,10 @@ impl WidgetEvent {
             other if other.starts_with("tint:") => {
                 let value: u8 = other["tint:".len()..].parse().ok()?;
                 Some(Self::Tint(value.min(100)))
+            }
+            other if other.starts_with("zoom:") => {
+                let value: f64 = other["zoom:".len()..].parse().ok()?;
+                (0.5..=8.0).contains(&value).then_some(Self::Zoom(value))
             }
             other if other.starts_with("open:") => {
                 let url = &other["open:".len()..];
@@ -225,6 +230,10 @@ fn main() -> wry::Result<()> {
         fixed: cfg!(target_os = "linux"),
         ..Layout::default()
     };
+    #[cfg(target_os = "linux")]
+    {
+        layout.zoom = shape::expected_zoom();
+    }
     let (width, height) = layout.size();
     let window = builder
         .with_title("Glass")
@@ -319,6 +328,16 @@ fn main() -> wry::Result<()> {
                 }
                 placement.orientation = to;
                 placement.save(&placement_file);
+            }
+            // The page's pixel ratio includes the window's own scale.
+            Event::UserEvent(WidgetEvent::Zoom(ratio)) => {
+                let zoom = ratio / window.scale_factor();
+                if (zoom - layout.zoom).abs() > 0.01 {
+                    let rail = widget::window_position(&window).map(|pos| layout.rail_position(&window, pos));
+                    layout.zoom = zoom;
+                    let to = rail.map(|pos| layout.window_for_rail(&window, widget::fit_on_monitor(&window, &layout, pos)));
+                    shape::apply(&window, &layout, to);
+                }
             }
             Event::UserEvent(WidgetEvent::Startup(on)) => apply_startup(&webview, on, startup_data.as_ref()),
             Event::UserEvent(WidgetEvent::Pin(on_top)) => {
@@ -416,6 +435,9 @@ mod tests {
         assert!(matches!(WidgetEvent::parse("tint:250"), Some(WidgetEvent::Tint(100))));
         assert!(WidgetEvent::parse("tint:abc").is_none());
         assert!(WidgetEvent::parse("tint:-1").is_none());
+        assert!(matches!(WidgetEvent::parse("zoom:1.45"), Some(WidgetEvent::Zoom(z)) if z == 1.45));
+        assert!(WidgetEvent::parse("zoom:0").is_none());
+        assert!(WidgetEvent::parse("zoom:NaN").is_none());
     }
 
     #[test]

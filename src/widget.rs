@@ -230,6 +230,17 @@ pub struct Layout {
     pub fixed: bool,
     /// Only the minimize button shows. Never set while the panel is open.
     pub minimized: bool,
+    /// How much larger the page draws itself than its CSS sizes, on top of the
+    /// window's own scale. WebKitGTK follows the desktop's font DPI, so this is
+    /// 1.45 on a Plasma screen at 145%. The window and its click area have to
+    /// grow with it. 0 means not known yet, and counts as 1.
+    pub zoom: f64,
+}
+
+impl Rect {
+    fn scaled(self, by: f64) -> Self {
+        Self { x: self.x * by, y: self.y * by, w: self.w * by, h: self.h * by }
+    }
 }
 
 // Opening and closing only work out where the window goes; `shape::apply`
@@ -239,8 +250,28 @@ impl Layout {
         self.orientation == Orientation::Horizontal
     }
 
+    fn page_zoom(&self) -> f64 {
+        if self.zoom > 0.0 { self.zoom } else { 1.0 }
+    }
+
     /// The window's size in logical pixels.
     pub fn size(&self) -> (f64, f64) {
+        let (w, h) = self.page_size();
+        (w * self.page_zoom(), h * self.page_zoom())
+    }
+
+    /// Where the sidebar sits in the window, in logical pixels.
+    pub fn rail(&self) -> Rect {
+        self.page_rail().scaled(self.page_zoom())
+    }
+
+    /// Where the open panel sits in the window, in logical pixels.
+    pub fn panel(&self) -> Option<Rect> {
+        self.page_panel().map(|panel| panel.scaled(self.page_zoom()))
+    }
+
+    // The same three in the page's own CSS pixels.
+    fn page_size(&self) -> (f64, f64) {
         let (thick, long) = (RAIL_WIDTH, RAIL_LENGTH);
         if self.fixed {
             return if self.horizontal() {
@@ -260,8 +291,8 @@ impl Layout {
         }
     }
 
-    pub fn rail(&self) -> Rect {
-        let (w, h) = self.size();
+    fn page_rail(&self) -> Rect {
+        let (w, h) = self.page_size();
         if self.fixed {
             let long = if self.minimized { RAIL_WIDTH } else { RAIL_LENGTH };
             return if self.horizontal() {
@@ -278,11 +309,11 @@ impl Layout {
         }
     }
 
-    pub fn panel(&self) -> Option<Rect> {
+    fn page_panel(&self) -> Option<Rect> {
         if !self.open {
             return None;
         }
-        let rail = self.rail();
+        let rail = self.page_rail();
         // The panel starts this far past the sidebar's leading edge.
         let after = RAIL_WIDTH + PANEL_GAP;
         Some(match (self.horizontal(), self.flipped) {
@@ -315,7 +346,7 @@ impl Layout {
             return None;
         }
         let rail = rail?;
-        self.flipped = past_middle(window, self.horizontal(), rail);
+        self.flipped = past_middle(window, self, rail);
         self.open = true;
         if self.fixed {
             return None;
@@ -380,7 +411,7 @@ impl Layout {
 
 /// True when the widget's centre is past the middle of its monitor: to the
 /// right for a vertical sidebar, below it for a horizontal bar.
-fn past_middle(window: &Window, horizontal: bool, pos: PhysicalPosition<i32>) -> bool {
+fn past_middle(window: &Window, layout: &Layout, pos: PhysicalPosition<i32>) -> bool {
     // Native Wayland cannot move windows to anchor a flipped rail, so keep the
     // rail on the window's top-left edge to avoid jumping on click.
     if is_wayland(window) {
@@ -389,8 +420,8 @@ fn past_middle(window: &Window, horizontal: bool, pos: PhysicalPosition<i32>) ->
     let Some(monitor) = window.current_monitor() else {
         return false;
     };
-    let rail_px = (RAIL_WIDTH * window.scale_factor()).round() as i32;
-    if horizontal {
+    let rail_px = (RAIL_WIDTH * layout.page_zoom() * window.scale_factor()).round() as i32;
+    if layout.horizontal() {
         pos.y + rail_px / 2 > monitor.position().y + monitor.size().height as i32 / 2
     } else {
         pos.x + rail_px / 2 > monitor.position().x + monitor.size().width as i32 / 2
@@ -402,7 +433,7 @@ mod tests {
     use super::{Layout, Orientation, Rect, RAIL_WIDTH, Placement};
 
     fn layout(orientation: Orientation, open: bool, flipped: bool) -> Layout {
-        Layout { open, flipped, orientation, fixed: false, minimized: false }
+        Layout { open, flipped, orientation, ..Layout::default() }
     }
 
     #[test]
@@ -451,6 +482,14 @@ mod tests {
         assert_eq!(l.panel().map(|p| p.y), Some(0.0));
         l.flipped = false;
         assert_eq!(l.panel().map(|p| p.y), Some(748.0));
+    }
+
+    #[test]
+    fn window_and_click_area_grow_with_the_page() {
+        let l = Layout { fixed: true, open: true, zoom: 1.5, ..Layout::default() };
+        assert_eq!(l.size(), (1182.0, 1200.0));
+        assert_eq!(l.rail(), Rect { x: 528.0, y: 0.0, w: 126.0, h: 1200.0 });
+        assert_eq!(l.panel(), Some(Rect { x: 672.0, y: 0.0, w: 510.0, h: 1200.0 }));
     }
 
     #[test]

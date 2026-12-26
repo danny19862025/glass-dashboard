@@ -217,9 +217,17 @@ function bindRailDrag() {
   rail.addEventListener("dragstart", (e) => e.preventDefault());
 }
 
+// On Linux the page grows with the desktop's font size; the shell sizes the
+// window and its click area to match. Reported now and whenever it changes.
+function reportZoom() {
+  sendShell(`zoom:${window.devicePixelRatio}`);
+  window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener("change", reportZoom, { once: true });
+}
+
 function bindShell() {
   const shell = window.__glass || {};
   document.body.classList.toggle("fixed", Boolean(shell.fixed));
+  if (shell.fixed) reportZoom();
   bindStartup(shell);
   bindLayoutToggle(shell);
   bindMotion(shell);

@@ -139,6 +139,17 @@ pub fn without_shape(window: &Window, layout: &Layout, f: impl FnOnce()) {
     apply(window, layout, None);
 }
 
+/// How much larger the page will draw itself, going by the desktop's font DPI.
+/// The page reports the real figure once it has loaded.
+#[cfg(target_os = "linux")]
+pub fn expected_zoom() -> f64 {
+    use gtk::prelude::ObjectExt;
+
+    // In 1024ths of a dot per inch; -1 when the desktop sets none.
+    let dpi = gtk::Settings::default().map_or(-1, |s| s.property::<i32>("gtk-xft-dpi"));
+    if dpi > 0 { f64::from(dpi) / 1024.0 / 96.0 } else { 1.0 }
+}
+
 /// Puts the window's corner at `pos` again once it is on screen. The window has
 /// invisible room for the panel on both sides, so a sidebar at the screen edge
 /// puts part of it off-screen, and KWin moves such a window back when it first
