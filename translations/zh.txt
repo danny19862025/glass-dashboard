@@ -11,7 +11,7 @@
 12 | Glass 是悬浮在 Windows 壁纸上的侧边栏。任务、专注计时、日历、天气、AI 对话、消息、邮件和音乐都只需点一下，用完再折回一条细细的胶囊。
 14 | <1/> 下载 Glass.exe
 15 | <1/> macOS（测试）
-16 | <1/> Linux（测试）
+16 | <1/> Linux
 17 | 9 MB，无需安装程序
 18 | Windows、macOS 和 Linux
 19 | 无需账号
@@ -80,7 +80,7 @@
 84 | 复制
 85 | 复制 macOS 安装命令
 86 | 数据保存在 <1>~/Library/Application Support/Glass</1>。<2>macOS 分支与指南</2>
-87 | Linux <1>测试安装</1>
+87 | Linux
 88 | 由 <1>linux-test-install</1> 分支构建
 89 | 从源代码编译，并把 <1>glass-dashboard</1>、图标和桌面条目安装到 <2>~/.local</2>。需要 Rust、GTK 3、WebKit2GTK 4.1 和 OpenSSL。
 90 | 复制 Linux 安装命令

@@ -11,7 +11,7 @@
 12 | O Glass é uma barra lateral que flutua sobre o papel de parede do Windows. Tarefas, timer de foco, calendário, clima, chats de IA, mensagens, e-mail e música ficam a um clique e depois se dobram em uma cápsula fina.
 14 | <1/> Baixar Glass.exe
 15 | <1/> macOS (teste)
-16 | <1/> Linux (teste)
+16 | <1/> Linux
 17 | 9 MB, sem instalador
 18 | Windows, macOS e Linux
 19 | Sem conta
@@ -80,7 +80,7 @@
 84 | Copiar
 85 | Copiar o comando de instalação do macOS
 86 | Os dados ficam em <1>~/Library/Application Support/Glass</1>. <2>Branch e guia do macOS</2>
-87 | Linux <1>Instalação de teste</1>
+87 | Linux
 88 | Compilado do branch <1>linux-test-install</1>
 89 | Compila a partir do código e instala o <1>glass-dashboard</1>, o ícone e um atalho em <2>~/.local</2>. Precisa de Rust, GTK 3, WebKit2GTK 4.1 e OpenSSL.
 90 | Copiar o comando de instalação do Linux

@@ -13,7 +13,7 @@
 = | <1/> Microsoft Store
 14 | <1/> Download Glass.exe
 15 | <1/> macOS (Test)
-16 | <1/> Linux (Test)
+16 | <1/> Linux
 17 | 9 MB, no installer
 18 | Windows, macOS & Linux
 19 | No account
@@ -84,7 +84,7 @@
 84 | Copy
 85 | Copy macOS install command
 86 | Data is saved in <1>~/Library/Application Support/Glass</1>. <2>macOS branch & guide</2>
-87 | Linux <1>Test install</1>
+87 | Linux
 88 | Built from the <1>linux-test-install</1> branch
 89 | Compiles from source and installs <1>glass-dashboard</1>, its icon, and a desktop entry into <2>~/.local</2>. Needs Rust, GTK 3, WebKit2GTK 4.1, and OpenSSL.
 90 | Copy Linux install command

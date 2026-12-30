@@ -11,7 +11,7 @@
 12 | Glass ist eine Seitenleiste, die über deinem Windows-Hintergrund schwebt. Aufgaben, Fokus-Timer, Kalender, Wetter, KI-Chats, Nachrichten, E-Mail und Musik sind einen Klick entfernt und falten sich danach wieder zur schmalen Leiste.
 14 | <1/> Glass.exe herunterladen
 15 | <1/> macOS (Test)
-16 | <1/> Linux (Test)
+16 | <1/> Linux
 17 | 9 MB, ohne Installer
 18 | Windows, macOS und Linux
 19 | Kein Konto
@@ -80,7 +80,7 @@
 84 | Kopieren
 85 | macOS-Installationsbefehl kopieren
 86 | Daten liegen in <1>~/Library/Application Support/Glass</1>. <2>macOS-Branch und Anleitung</2>
-87 | Linux <1>Testinstallation</1>
+87 | Linux
 88 | Gebaut aus dem Branch <1>linux-test-install</1>
 89 | Kompiliert aus dem Quellcode und installiert <1>glass-dashboard</1>, Symbol und Desktop-Eintrag nach <2>~/.local</2>. Benötigt Rust, GTK 3, WebKit2GTK 4.1 und OpenSSL.
 90 | Linux-Installationsbefehl kopieren
