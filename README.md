@@ -16,10 +16,10 @@ everything you enter is saved on your own computer.
   &nbsp;·&nbsp;
   <a href="https://github.com/danny19862025/glass-dashboard/releases/latest"><strong>Download Glass.exe</strong></a>
   &nbsp;·&nbsp;
-  <a href="#linux-test-install"><strong>Linux (test install)</strong></a>
+  <a href="#linux"><strong>Linux</strong></a>
   &nbsp;·&nbsp;
   <a href="https://danny19862025.github.io/glass-dashboard/"><img src="docs/icon.png" alt="" width="18" height="18" align="center"> Website</a>
-  &nbsp;·&nbsp; Windows 10 / 11 &amp; Linux (test)
+  &nbsp;·&nbsp; Windows 10 / 11 &amp; Linux
 </p>
 
 <p align="center">
@@ -30,7 +30,7 @@ everything you enter is saved on your own computer.
 
 - [Install](#install)
   - [Windows](#windows)
-  - [Linux (test install)](#linux-test-install)
+  - [Linux](#linux)
 - [Using the widget](#using-the-widget)
 - [Sections](#sections)
 - [Settings](#settings)
@@ -71,9 +71,11 @@ one, and open it again. Your data stays in the same folder.
 **Uninstalling:** turn off **Open when I sign in** in Settings, close Glass, and
 delete its folder.
 
-### Linux (test install)
+<a id="linux-test-install"></a>
 
-An experimental Linux build is available on the
+### Linux
+
+The Linux version is on the
 [`linux-test-install`](https://github.com/danny19862025/glass-dashboard/tree/linux-test-install)
 branch. It compiles from source and installs the binary (`~/.local/bin/glass-dashboard`),
 app icon, and desktop launcher entry.
@@ -97,7 +99,7 @@ sudo zypper install gcc pkg-config gtk3-devel webkit2gtk3-devel libopenssl-devel
 sudo emerge --ask --noreplace virtual/pkgconfig x11-libs/gtk+:3 net-libs/webkit-gtk:4.1 dev-libs/openssl
 ```
 
-**2. Run the Linux test installer:**
+**2. Run the Linux installer:**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/danny19862025/glass-dashboard/linux-test-install/packaging/install-linux.sh | bash
@@ -114,7 +116,7 @@ cd glass-dashboard
 Launch Glass from your application menu or run `glass-dashboard` in a terminal.
 On Linux, your data is saved in `~/.local/share/glass/` (`dashboard.json` and `widget.json`).
 
-> **Note:** This is a Linux test build (supports both Wayland and X11). Tasks,
+> **Note:** Glass is fully tested on Linux, on both Wayland and X11. Tasks,
 > notes, focus timer, calendar, weather, AI shortcuts & recent chats (Chrome,
 > Chromium, Edge, Brave, Vivaldi), message links, IMAP mail (via Freedesktop
 > Secret Service / `secret-tool` with a `0600` fallback), music controls
