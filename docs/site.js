@@ -164,9 +164,20 @@ tabs.forEach((tab, i) => {
 });
 
 // The Linux card shows the dependency command for the chosen distro.
-document.getElementById("distro-pick").addEventListener("change", (e) => {
-  document.getElementById("deps-cmd").textContent = e.target.selectedOptions[0].dataset.command;
-});
+const distroPick = document.getElementById("distro-pick");
+if (distroPick) {
+  const distroBtns = [...distroPick.querySelectorAll(".distro-tab")];
+  distroBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      distroBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      document.getElementById("deps-cmd").textContent = btn.dataset.command;
+    });
+  });
+}
 
 document.querySelectorAll(".copy-btn").forEach((btn) => {
   btn.addEventListener("click", async () => {
