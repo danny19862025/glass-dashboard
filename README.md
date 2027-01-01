@@ -121,20 +121,33 @@ app icon, and desktop launcher entry.
 
 **1. Install build dependencies** (plus [Rust](https://rustup.rs/) if you don't have `cargo`):
 
+<img src="https://cdn.simpleicons.org/debian/D70A53" width="16" height="16" alt="" valign="middle" /> **Debian / Ubuntu**
+
 ```bash
-# Debian / Ubuntu
 sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libssl-dev
+```
 
-# Fedora
+<img src="https://cdn.simpleicons.org/fedora/51A2DA" width="16" height="16" alt="" valign="middle" /> **Fedora**
+
+```bash
 sudo dnf install gcc pkgconf-pkg-config gtk3-devel webkit2gtk4.1-devel openssl-devel
+```
 
-# Arch / CachyOS
+<img src="https://cdn.simpleicons.org/archlinux/1793D1" width="16" height="16" alt="" valign="middle" /> **Arch / CachyOS**
+
+```bash
 sudo pacman -S base-devel pkgconf gtk3 webkit2gtk-4.1 openssl
+```
 
-# openSUSE
+<img src="https://cdn.simpleicons.org/opensuse/73BA25" width="16" height="16" alt="" valign="middle" /> **openSUSE**
+
+```bash
 sudo zypper install gcc pkg-config gtk3-devel webkit2gtk3-devel libopenssl-devel
+```
 
-# Gentoo
+<img src="https://cdn.simpleicons.org/gentoo/9F92E8" width="16" height="16" alt="" valign="middle" /> **Gentoo**
+
+```bash
 sudo emerge --ask --noreplace virtual/pkgconfig x11-libs/gtk+:3 net-libs/webkit-gtk:4.1 dev-libs/openssl
 ```
 
